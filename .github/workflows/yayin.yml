@@ -72,9 +72,10 @@ jobs:
           #    ya da doğrudan httpdocs'tur (yalnızca siteye erişen ayrı hesap)
           kok=$(dene --list-only "ftp://$FTP_SERVER/") \
             || { echo "::error::FTP'ye bağlanılamadı (kullanıcı adı / şifre?)."; exit 1; }
-          if printf '%s\n' "$kok" | tr -d '\r' | grep -qx 'httpdocs'; then SITE_DIR=/httpdocs/; else SITE_DIR=/; fi
+          echo "FTP kökü:"; printf '%s\n' "$kok" | tr -d '\r' | sed 's/^/  /'
+          if printf '%s\n' "$kok" | tr -d '\r' | grep -qiE '(^|/)httpdocs/?$'; then SITE_DIR=/httpdocs/; else SITE_DIR=/; fi
           echo "Hedef klasör: $SITE_DIR"
-          if [ "$SITE_DIR" = "/" ] && printf '%s\n' "$kok" | tr -d '\r' | grep -qx 'iadego.cevikpos.com'; then
+          if [ "$SITE_DIR" = "/" ] && printf '%s\n' "$kok" | tr -d '\r' | grep -qiE 'iadego|qrmenu|onlinedavetiye'; then
             echo "::error::FTP kökü webspace kökü gibi görünüyor ama httpdocs yok; yükleme durduruldu."; exit 1
           fi
 
