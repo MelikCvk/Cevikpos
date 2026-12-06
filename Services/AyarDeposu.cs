@@ -125,7 +125,8 @@ public sealed class AyarDeposu
         var hedef = _yollar.AyarDosyasi;
         if (File.Exists(hedef))
         {
-            var yedekAdi = $"ayarlar-{DateTime.Now:yyyyMMdd-HHmmss-fff}.json";
+            // Sunucunun saat dilimi ne olursa olsun yedek saatleri Türkiye saatiyle görünsün
+            var yedekAdi = $"ayarlar-{Gorunum.TurkiyeSaati():yyyyMMdd-HHmmss-fff}.json";
             File.Copy(hedef, Path.Combine(_yollar.YedekKlasoru, yedekAdi), overwrite: true);
             foreach (var eski in Yedekler().Skip(SaklananYedek)) eski.Delete();
         }

@@ -28,6 +28,9 @@ public static partial class Gorunum
     /// <summary>Yıldız işaretlerini atar (sekme başlığı, alt metin vb. için).</summary>
     public static string Duz(string? metin) => (metin ?? "").Replace("*", "");
 
+    /// <summary>Türkiye saati (UTC+3, yaz saati uygulaması yok). Sunucu UTC'de çalışsa da doğru saat.</summary>
+    public static DateTime TurkiyeSaati() => DateTime.UtcNow.AddHours(3);
+
     /// <summary>"0532 123 45 67" → "905321234567". Geçersizse null.</summary>
     public static string? UluslararasiNumara(string? numara)
     {

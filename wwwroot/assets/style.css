@@ -404,7 +404,7 @@ svg:not(.marka-isaret) {
 .yapim i { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--c1), transparent); animation: yukleniyor 2.4s ease-in-out infinite; }
 @keyframes yukleniyor { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 
-.urun-govde { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; padding: 22px 22px 22px; }
+.urun-govde { display: flex; flex-direction: column; flex: 1; padding: 22px 22px 22px; }
 @media (min-width: 1024px) { .urun-govde { padding: 26px 28px 28px; } }
 .urun-ust { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .urun-kimin { font: 12.5px/1.4 var(--mono); color: var(--cok-soluk); }
@@ -440,6 +440,9 @@ a.urun-link:hover { background: rgba(255, 255, 255, .08); border-color: rgba(148
 a.urun-link:hover svg { transform: translateX(4px); }
 .urun-canli .urun-link { background: linear-gradient(135deg, var(--c1), var(--c2)); border-color: transparent; box-shadow: 0 16px 34px -16px var(--c2), inset 0 1px 0 rgba(255, 255, 255, .25); }
 .urun-canli .urun-link small { color: rgba(255, 255, 255, .82); }
+/* Canlı ürünlerde kartın tamamı tıklanabilir */
+.urun-canli .urun-link::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: 24px; }
+.urun-canli { cursor: pointer; }
 .urun-canli a.urun-link:hover { filter: brightness(1.08); }
 .urun-link-pasif { color: var(--cok-soluk); }
 

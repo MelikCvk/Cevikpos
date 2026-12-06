@@ -44,13 +44,22 @@ public class UrunModel(AyarDeposu depo, GorselYukleyici yukleyici) : PageModel
         MevcutLogo = mevcut?.LogoYolu ?? "";
 
         Form.Ad = Form.Ad.Trim();
-        Form.Id = string.IsNullOrWhiteSpace(Form.Id) ? Gorunum.KisaKod(Form.Ad) : Form.Id.Trim().ToLowerInvariant();
+        var otomatikKod = string.IsNullOrWhiteSpace(Form.Id);
+        Form.Id = otomatikKod ? Gorunum.KisaKod(Form.Ad) : Form.Id.Trim().ToLowerInvariant();
         Form.Adres = Form.Adres.Trim();
         ModelState.Remove("Form.Id");
-        if (!System.Text.RegularExpressions.Regex.IsMatch(Form.Id, "^[a-z0-9-]{1,40}$"))
+        if (otomatikKod && Form.Ad.Length == 0)
+        {
+            // Ad boşsa yalnızca "Ürün adı boş olamaz" uyarısı yeter
+        }
+        else if (otomatikKod && Form.Id.Length == 0)
+            ModelState.AddModelError("Form.Id", "Addan kısa kod üretilemedi. Bu alana örneğin qr-menu yazın.");
+        else if (!System.Text.RegularExpressions.Regex.IsMatch(Form.Id, "^[a-z0-9-]{1,40}$"))
             ModelState.AddModelError("Form.Id", "Kısa kod yalnızca küçük harf (Türkçe karakter olmadan), rakam ve tire içerebilir.");
         else if (depo.Oku().Urunler.Any(u => u.Id == Form.Id && u.Id != id))
-            ModelState.AddModelError("Form.Id", "Bu kısa kod başka bir üründe kullanılıyor.");
+            ModelState.AddModelError("Form.Id", otomatikKod
+                ? $"Bu addan üretilen kısa kod ({Form.Id}) başka bir üründe kullanılıyor. Kısa kod alanına farklı bir kod yazın."
+                : "Bu kısa kod başka bir üründe kullanılıyor.");
 
         if (Form.Durum is not (UrunDurumu.Canli or UrunDurumu.Yakinda)) Form.Durum = UrunDurumu.Yakinda;
         if (Form.Adres.Length > 0 && !Gorunum.GecerliAdres(Form.Adres))
@@ -74,6 +83,8 @@ public class UrunModel(AyarDeposu depo, GorselYukleyici yukleyici) : PageModel
         if (!ModelState.IsValid)
         {
             yukleyici.Sil(yeniLogo);
+            // Otomatik bırakılan kısa kod, ad değişirse yeniden üretilebilsin diye boş kalır
+            if (otomatikKod && !ModelState.ContainsKey("Form.Id")) Form.Id = "";
             Doldur();
             return Page();
         }

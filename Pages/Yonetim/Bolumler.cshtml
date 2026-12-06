@@ -76,7 +76,7 @@
         </div>
 
         <h3>Adımlar</h3>
-        <p class="panel-alt">En fazla @BolumlerModel.AzamiAdim adım, sitede soldan sağa bu sırayla görünür. Başlığı boş bırakılan adım görünmez; hepsi boşsa bölüm gizlenir.</p>
+        <p class="panel-alt">En fazla @BolumlerModel.AzamiAdim adım, sitede bu sırayla görünür. Başlığı boş bırakılan adım görünmez; hepsi boşsa bölüm gizlenir.</p>
         <div class="maddeler">
             @for (var i = 0; i < Model.Form.SurecAdimlari.Count; i++)
             {
@@ -85,7 +85,7 @@
                 <fieldset class="madde@(bos ? " madde-bos" : "")">
                     <legend>@(i + 1). adım@(bos ? " (boş)" : "")</legend>
                     <input asp-for="Form.SurecAdimlari[i].Baslik" maxlength="40" placeholder="Başlık" aria-label="@(i + 1). adım başlığı">
-                    <textarea asp-for="Form.SurecAdimlari[i].Metin" rows="2" maxlength="200" placeholder="Kısa açıklama" aria-label="@(i + 1). adım açıklaması"></textarea>
+                    <textarea asp-for="Form.SurecAdimlari[i].Metin" rows="4" maxlength="200" placeholder="Kısa açıklama" aria-label="@(i + 1). adım açıklaması"></textarea>
                 </fieldset>
             }
         </div>
@@ -130,7 +130,7 @@
                         <input type="color" asp-for="Form.NedenMaddeleri[i].Renk2" aria-label="@(i + 1). madde koyu renk" data-madde-renk="2">
                     </div>
                     <input asp-for="Form.NedenMaddeleri[i].Baslik" maxlength="60" placeholder="Başlık" aria-label="@(i + 1). madde başlığı">
-                    <textarea asp-for="Form.NedenMaddeleri[i].Metin" rows="2" maxlength="240" placeholder="Kısa açıklama" aria-label="@(i + 1). madde açıklaması"></textarea>
+                    <textarea asp-for="Form.NedenMaddeleri[i].Metin" rows="4" maxlength="240" placeholder="Kısa açıklama" aria-label="@(i + 1). madde açıklaması"></textarea>
                 </fieldset>
             }
         </div>

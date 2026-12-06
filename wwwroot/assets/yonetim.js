@@ -6,6 +6,17 @@
     var aktif = document.querySelector('.yan-menu a.aktif');
     if (aktif && window.innerWidth < 1024) aktif.scrollIntoView({ block: 'nearest', inline: 'center' });
 
+    // Kayıt hatalıysa ilk hatalı alanı göster
+    var ilkHata = Array.prototype.find.call(document.querySelectorAll('.field-validation-error'), function (h) {
+        return h.textContent.trim() !== '';
+    });
+    if (ilkHata) {
+        var hataAlani = ilkHata.closest('.alan') || ilkHata;
+        hataAlani.scrollIntoView({ block: 'center' });
+        var hataGirdi = hataAlani.querySelector('input, textarea, select');
+        if (hataGirdi) hataGirdi.focus({ preventScroll: true });
+    }
+
     // Silme / geri yükleme onayı
     document.querySelectorAll('form[data-onay]').forEach(function (f) {
         f.addEventListener('submit', function (e) {
@@ -36,7 +47,10 @@
             if (!dosya || !/^image\//.test(dosya.type)) return;
             var adres = URL.createObjectURL(dosya);
             var hedef = document.querySelector('[data-onizleme-hedef]') || document.querySelector('[data-onizleme-ikon]');
-            if (hedef) hedef.innerHTML = '<img src="' + adres + '" alt="">';
+            if (hedef) {
+                hedef.innerHTML = '<img src="' + adres + '" alt="">';
+                if (hedef.classList.contains('onizleme-ikon')) hedef.classList.add('onizleme-ikon-logo');
+            }
         });
     });
 
@@ -66,18 +80,45 @@
         };
         metin('ad', '[data-onizleme-ad]', 'Ürün adı');
         metin('kisa', '[data-onizleme-kisa]', '');
-        bul('durum').forEach(function (r) {
-            r.addEventListener('change', function () {
-                form.querySelector('[data-onizleme-durum]').textContent = r.value === 'canli' ? '● Canlı' : 'Yakında';
-            });
-        });
+
+        // Durum ve adres: sitede olduğu gibi, yalnızca "Canlı" + geçerli https adresiyle canlı görünür
+        var adresGirdi = bul('adres')[0];
+        var adresKutu = form.querySelector('[data-onizleme-adres]');
+        var durumKutu = form.querySelector('[data-onizleme-durum]');
+        var durumGuncelle = function () {
+            var secili = form.querySelector('[data-bagla="durum"]:checked');
+            var adres = adresGirdi ? adresGirdi.value.trim() : '';
+            var alan = '';
+            try { var u = new URL(adres); if (u.protocol === 'https:' || u.protocol === 'http:') alan = u.host; } catch (e) { }
+            var canli = !!secili && secili.value === 'canli' && alan !== '';
+            kart.classList.toggle('onizleme-canli', canli);
+            if (adresKutu) adresKutu.textContent = canli ? alan : 'geliştiriliyor…';
+            if (durumKutu) durumKutu.textContent = canli ? '● Canlı' : '● Yakında';
+        };
+        bul('durum').forEach(function (r) { r.addEventListener('change', durumGuncelle); });
+        if (adresGirdi) adresGirdi.addEventListener('input', durumGuncelle);
         var ikonKutusu = form.querySelector('[data-onizleme-ikon]');
+        var kaldir = form.querySelector('#LogoKaldir');
+        var ikonGoster = function () {
+            var s = form.querySelector('[data-bagla="ikon"]:checked');
+            if (s) ikonKutusu.innerHTML = s.nextElementSibling.innerHTML;
+            ikonKutusu.classList.remove('onizleme-ikon-logo');
+        };
         bul('ikon').forEach(function (r) {
             r.addEventListener('change', function () {
                 if (ikonKutusu.querySelector('img')) return; // logo varken ikon görünmez
-                ikonKutusu.innerHTML = r.nextElementSibling.innerHTML;
+                ikonGoster();
             });
         });
+        if (kaldir && ikonKutusu.getAttribute('data-logo')) {
+            kaldir.addEventListener('change', function () {
+                if (kaldir.checked) { ikonGoster(); return; }
+                var img = document.createElement('img');
+                img.src = ikonKutusu.getAttribute('data-logo'); img.alt = '';
+                ikonKutusu.replaceChildren(img);
+                ikonKutusu.classList.add('onizleme-ikon-logo');
+            });
+        }
     }
 
     // Neden maddeleri: ikon ve renk önizleme

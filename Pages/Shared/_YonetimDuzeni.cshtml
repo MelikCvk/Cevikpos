@@ -62,6 +62,10 @@
         {
             <div class="uyari uyari-basari" role="status" data-kaybol>@bilgi</div>
         }
+        @if (ViewData.ModelState.ErrorCount > 0)
+        {
+            <div class="uyari uyari-hata" role="alert">Kaydedilmedi. Kırmızıyla işaretli alanları düzeltip yeniden kaydedin.</div>
+        }
         @RenderBody()
     </main>
 </div>

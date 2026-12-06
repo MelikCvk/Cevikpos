@@ -2,7 +2,7 @@
 @model CevikposWeb.Pages.Yonetim.UrunlerModel
 @{
     ViewData["Title"] = "Ürünler";
-    ViewData["Aciklama"] = "Sitede ve giriş bölümündeki renkli kutucuklarda bu sırayla görünür.";
+    ViewData["Aciklama"] = "Sitede; ürün kartlarında, giriş bölümündeki terminalde ve alt bilgide bu sırayla görünür.";
     var adet = Model.Urunler.Count;
 }
 
@@ -19,7 +19,7 @@
     @for (var i = 0; i < adet; i++)
     {
         var u = Model.Urunler[i];
-        <li class="urun-satir@(u.Gorunur ? "" : " gizli")" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)">
+        <li id="u-@u.Id" class="urun-satir@(u.Gorunur ? "" : " gizli")" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)">
             <span class="urun-rozet">
                 @if (Gorunum.GuvenliGorsel(u.LogoYolu))
                 {

@@ -13,9 +13,14 @@ public class IndexModel(AyarDeposu depo) : PageModel
     {
         Ayarlar = depo.Oku();
         var il = Ayarlar.Iletisim;
-        if (Gorunum.WhatsappAdresi(il) is null) Eksikler.Add("WhatsApp numarası girilmemiş: WhatsApp düğmeleri ve \"Yakında\" ürünlerin bilgi düğmesi görünmüyor.");
-        if (string.IsNullOrWhiteSpace(il.Telefon)) Eksikler.Add("Telefon numarası girilmemiş.");
-        if (string.IsNullOrWhiteSpace(il.Eposta)) Eksikler.Add("E-posta adresi girilmemiş.");
+        var wa = Gorunum.WhatsappAdresi(il) is not null;
+        var tel = !string.IsNullOrWhiteSpace(il.Telefon);
+        var ep = !string.IsNullOrWhiteSpace(il.Eposta);
+        if (!wa && !tel && !ep)
+            Eksikler.Add("Hiç iletişim bilgisi yok: İletişim kutusunda ziyaretçinin size ulaşacağı bir kanal görünmüyor.");
+        if (!wa) Eksikler.Add("WhatsApp numarası girilmemiş: \"Proje başlat\" düğmesi WhatsApp yerine iletişim bölümüne gidiyor.");
+        if (!tel) Eksikler.Add("Telefon numarası girilmemiş.");
+        if (!ep) Eksikler.Add("E-posta adresi girilmemiş.");
         if (string.IsNullOrWhiteSpace(Ayarlar.Genel.LogoYolu)) Eksikler.Add("Firma logosu yüklenmemiş, geçici logo kullanılıyor.");
         if (!Ayarlar.Urunler.Any(u => u.Gorunur)) Eksikler.Add("Sitede görünen hiç ürün yok.");
     }

@@ -138,6 +138,15 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
 
+// Arama motorları için; adres, sayfadaki canonical bağlantı gibi isteğin geldiği alan adından üretilir
+app.MapGet("/robots.txt", (HttpRequest r) => Results.Text(
+    $"User-agent: *\nAllow: /\nDisallow: /yonetim\n\nSitemap: {r.Scheme}://{r.Host.ToUriComponent()}/sitemap.xml\n",
+    "text/plain; charset=utf-8"));
+app.MapGet("/sitemap.xml", (HttpRequest r) => Results.Text(
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" +
+    $"  <url><loc>{r.Scheme}://{r.Host.ToUriComponent()}/</loc></url>\n</urlset>\n",
+    "application/xml; charset=utf-8"));
+
 app.Run();
 
 /// <summary>Formdaki boş metin kutularını null yerine "" olarak bağlar.</summary>

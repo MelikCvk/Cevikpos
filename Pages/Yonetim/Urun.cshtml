@@ -33,7 +33,7 @@
                     <div class="alan">
                         <label asp-for="Form.Kimin"></label>
                         <input asp-for="Form.Kimin" maxlength="70">
-                        <p class="ipucu">Kartın üstünde küçük harflerle görünür.</p>
+                        <p class="ipucu">Kartta durum etiketinin yanında küçük yazıyla görünür.</p>
                     </div>
                     <div class="alan">
                         <label asp-for="Form.Id"></label>
@@ -68,17 +68,17 @@
                     <div class="secenekler">
                         <label class="secenek">
                             <input type="radio" asp-for="Form.Durum" value="@UrunDurumu.Canli" data-bagla="durum">
-                            <span><b>Canlı</b><small>Kart tıklanınca aşağıdaki adrese gider.</small></span>
+                            <span><b>Canlı</b><small>Kart ve “Uygulamaya git” düğmesi aşağıdaki adrese gider.</small></span>
                         </label>
                         <label class="secenek">
                             <input type="radio" asp-for="Form.Durum" value="@UrunDurumu.Yakinda" data-bagla="durum">
-                            <span><b>Yakında</b><small>Düğme WhatsApp'tan bilgi isteme mesajı açar.</small></span>
+                            <span><b>Yakında</b><small>Kartta “geliştiriliyor” yazar; düğme WhatsApp'tan (numara yoksa e-postayla) bilgi istemeyi açar.</small></span>
                         </label>
                     </div>
                 </fieldset>
                 <div class="alan">
                     <label asp-for="Form.Adres"></label>
-                    <input asp-for="Form.Adres" type="url" maxlength="200" placeholder="https://urun.cevikpos.com" inputmode="url" spellcheck="false">
+                    <input asp-for="Form.Adres" type="url" maxlength="200" placeholder="https://urun.cevikpos.com" inputmode="url" spellcheck="false" data-bagla="adres">
                     <p class="ipucu">Ürünün alt alan adı. “Yakında” ürünlerde boş bırakılabilir.</p>
                     <span asp-validation-for="Form.Adres" class="hata"></span>
                 </div>
@@ -89,9 +89,14 @@
         <div class="urun-sag">
             <section class="panel panel-yapiskan">
                 <h2>Görünüm</h2>
-                <div class="onizleme-kart" style="@Gorunum.RenkStili(Model.Form.Renk1, Model.Form.Renk2)" data-onizleme-kart>
-                    <div class="onizleme-ust">
-                        <span class="onizleme-ikon" data-onizleme-ikon>
+                @{ var canliOn = Model.Form.Durum == UrunDurumu.Canli && Gorunum.GecerliAdres(Model.Form.Adres); }
+                <div class="onizleme-kart@(canliOn ? " onizleme-canli" : "")" style="@Gorunum.RenkStili(Model.Form.Renk1, Model.Form.Renk2)" data-onizleme-kart aria-label="Sitedeki kartın önizlemesi">
+                    <div class="onizleme-cubuk">
+                        <span class="onizleme-noktalar" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span class="onizleme-adres" data-onizleme-adres>@(canliOn ? Gorunum.AlanAdi(Model.Form.Adres) : "geliştiriliyor…")</span>
+                    </div>
+                    <div class="onizleme-ekran">
+                        <span class="onizleme-ikon@(Gorunum.GuvenliGorsel(logo) ? " onizleme-ikon-logo" : "")" data-onizleme-ikon data-logo="@(Gorunum.GuvenliGorsel(logo) ? logo : null)">
                             @if (Gorunum.GuvenliGorsel(logo))
                             {
                                 <img src="@logo" alt="">
@@ -101,11 +106,14 @@
                                 @Ikonlar.Svg(Model.Form.Ikon)
                             }
                         </span>
-                        <span class="onizleme-durum" data-onizleme-durum>@(Model.Form.Durum == UrunDurumu.Canli ? "● Canlı" : "Yakında")</span>
+                        <b data-onizleme-ad>@(string.IsNullOrWhiteSpace(Model.Form.Ad) ? "Ürün adı" : Model.Form.Ad)</b>
+                        <small data-onizleme-kisa>@Model.Form.Kisa</small>
                     </div>
-                    <b data-onizleme-ad>@(string.IsNullOrWhiteSpace(Model.Form.Ad) ? "Ürün adı" : Model.Form.Ad)</b>
-                    <small data-onizleme-kisa>@Model.Form.Kisa</small>
+                    <div class="onizleme-alt">
+                        <span class="onizleme-durum" data-onizleme-durum>@(canliOn ? "● Canlı" : "● Yakında")</span>
+                    </div>
                 </div>
+                <p class="ipucu onizleme-not">Sitedeki kartın üst kısmı böyle görünür.</p>
 
                 <fieldset class="alan">
                     <legend>Renk</legend>

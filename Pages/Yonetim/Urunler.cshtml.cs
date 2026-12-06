@@ -14,15 +14,21 @@ public class UrunlerModel(AyarDeposu depo) : PageModel
 
     public IActionResult OnPostTasi(string id, int yon)
     {
+        var bulundu = false;
         depo.Guncelle(a =>
         {
             var i = a.Urunler.FindIndex(u => u.Id == id);
             var j = i + Math.Sign(yon);
             if (i < 0 || j < 0 || j >= a.Urunler.Count) return;
             (a.Urunler[i], a.Urunler[j]) = (a.Urunler[j], a.Urunler[i]);
+            bulundu = true;
         });
-        return RedirectToPage();
+        return Listeye(bulundu ? id : null);
     }
+
+    /// <summary>İşlemden sonra liste, işlem yapılan ürünün hizasında açılır.</summary>
+    private RedirectToPageResult Listeye(string? id) =>
+        RedirectToPage(null, null, null, id is null ? null : "u-" + id);
 
     public IActionResult OnPostGorunurluk(string id)
     {
@@ -35,7 +41,7 @@ public class UrunlerModel(AyarDeposu depo) : PageModel
             ad = u.Ad; gorunur = u.Gorunur;
         });
         if (ad is not null) Bilgi = gorunur ? $"{ad} artık sitede görünüyor." : $"{ad} sitede gizlendi.";
-        return RedirectToPage();
+        return Listeye(ad is null ? null : id);
     }
 
     public IActionResult OnPostSil(string id)
