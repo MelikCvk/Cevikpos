@@ -1,0 +1,219 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace CevikposWeb.Models;
+
+/// <summary>Ana sayfadaki her şey. App_Data/ayarlar.json dosyasında saklanır.</summary>
+public class SiteAyarlari
+{
+    public GenelAyarlar Genel { get; set; } = new();
+    public VitrinAyarlari Vitrin { get; set; } = new();
+    public List<Urun> Urunler { get; set; } = Urun.Varsayilanlar();
+    public BolumAyarlari Bolumler { get; set; } = new();
+    public IletisimAyarlari Iletisim { get; set; } = new();
+}
+
+public class GenelAyarlar
+{
+    [Display(Name = "Marka adı"), Required(ErrorMessage = "Marka adı boş olamaz."), StringLength(40)]
+    public string MarkaAdi { get; set; } = "Çevik*Pos*";
+
+    /// <summary>Boşsa yerleşik logo işareti kullanılır.</summary>
+    public string LogoYolu { get; set; } = "";
+
+    [Display(Name = "Logonun yanında marka adını göster")]
+    public bool MarkaAdiGoster { get; set; } = true;
+
+    [Display(Name = "Sekme başlığı (SEO)"), Required(ErrorMessage = "Sekme başlığı boş olamaz."), StringLength(90)]
+    public string SeoBaslik { get; set; } = "ÇevikPos · İşletmeler için dijital çözümler";
+
+    [Display(Name = "Google açıklaması (SEO)"), StringLength(300)]
+    public string SeoAciklama { get; set; } = "ÇevikPos; mağaza, restoran ve özel günler için kolay kullanılan uygulamalar geliştirir: İadeGo iade takibi, QR Menü, Online Davetiye ve ÇevikPOS satış yazılımı.";
+
+    [Display(Name = "Alt bilgi metni"), StringLength(240)]
+    public string AltBilgiMetni { get; set; } = "İşletmeler ve özel günler için kolay kullanılan, bulut tabanlı uygulamalar.";
+}
+
+public class VitrinAyarlari
+{
+    [Display(Name = "Üstteki küçük rozet"), StringLength(80)]
+    public string Rozet { get; set; } = "Yerli yazılım · Bulut tabanlı çözümler";
+
+    [Display(Name = "Ana başlık"), Required(ErrorMessage = "Ana başlık boş olamaz."), StringLength(120)]
+    public string Baslik { get; set; } = "İşinizi *hızlandıran* dijital çözümler";
+
+    [Display(Name = "Açıklama"), StringLength(400)]
+    public string AltMetin { get; set; } = "ÇevikPos; mağaza, restoran ve özel günleriniz için kolay kullanılan, telefonda da bilgisayarda da çalışan uygulamalar geliştirir. İhtiyacınız olanı seçin, hemen başlayın.";
+
+    [Display(Name = "Birinci düğme"), Required(ErrorMessage = "Düğme yazısı boş olamaz."), StringLength(40)]
+    public string AnaDugme { get; set; } = "Ürünleri keşfedin";
+
+    [Display(Name = "İkinci düğme (WhatsApp)"), StringLength(40)]
+    public string IkinciDugme { get; set; } = "Bize yazın";
+
+    public List<Sayi> Sayilar { get; set; } =
+    [
+        new() { Deger = "{urun_sayisi}", Aciklama = "ürün ve hizmet" },
+        new() { Deger = "Her cihaz", Aciklama = "telefon · tablet · bilgisayar" },
+        new() { Deger = "Yerli", Aciklama = "yazılım ve Türkçe destek" }
+    ];
+}
+
+public class Sayi
+{
+    [StringLength(24)] public string Deger { get; set; } = "";
+    [StringLength(60)] public string Aciklama { get; set; } = "";
+}
+
+public static class UrunDurumu
+{
+    public const string Canli = "canli";
+    public const string Yakinda = "yakinda";
+}
+
+public class Urun
+{
+    [Display(Name = "Kısa kod")]
+    [RegularExpression("^[a-z0-9-]{1,40}$", ErrorMessage = "Yalnızca küçük harf (Türkçe karakter olmadan), rakam ve tire kullanın.")]
+    public string Id { get; set; } = "";
+
+    [Display(Name = "Ürün adı"), Required(ErrorMessage = "Ürün adı boş olamaz."), StringLength(40)]
+    public string Ad { get; set; } = "";
+
+    [Display(Name = "Kısa tanım"), StringLength(60)]
+    public string Kisa { get; set; } = "";
+
+    [Display(Name = "Kimler için"), StringLength(70)]
+    public string Kimin { get; set; } = "";
+
+    [Display(Name = "Açıklama"), StringLength(400)]
+    public string Aciklama { get; set; } = "";
+
+    public List<string> Ozellikler { get; set; } = [];
+
+    [Display(Name = "Adres (link)"), StringLength(200)]
+    public string Adres { get; set; } = "";
+
+    [Display(Name = "Durum")]
+    public string Durum { get; set; } = UrunDurumu.Yakinda;
+
+    [Display(Name = "Açık renk")] public string Renk1 { get; set; } = "#818cf8";
+    [Display(Name = "Koyu renk")] public string Renk2 { get; set; } = "#4f46e5";
+    [Display(Name = "İkon")] public string Ikon { get; set; } = "yildiz";
+
+    /// <summary>Boşsa ikon gösterilir.</summary>
+    public string LogoYolu { get; set; } = "";
+
+    [Display(Name = "Sitede göster")]
+    public bool Gorunur { get; set; } = true;
+
+    public bool CanliMi => Durum == UrunDurumu.Canli && !string.IsNullOrWhiteSpace(Adres);
+
+    public static List<Urun> Varsayilanlar() =>
+    [
+        new()
+        {
+            Id = "iadego", Ad = "İadeGo", Kisa = "Mağaza iade takibi",
+            Kimin = "Market, şarküteri ve zincir mağazalar",
+            Aciklama = "Tedarikçiye dönecek ürünleri saniyeler içinde kaydedin, firma firma takip edin, teslim tutanağıyla kapatın. Kayıp iade yok, unutulan alacak yok.",
+            Ozellikler = ["10 saniyede iade kaydı", "Firma firma alacak takibi", "Teslim tutanağı ve Excel rapor"],
+            Adres = "https://iadego.cevikpos.com", Durum = UrunDurumu.Canli,
+            Renk1 = "#10b981", Renk2 = "#047857", Ikon = "iade", LogoYolu = "/img/iadego.png"
+        },
+        new()
+        {
+            Id = "qrmenu", Ad = "QR Menü", Kisa = "Temassız dijital menü",
+            Kimin = "Restoran, kafe ve oteller",
+            Aciklama = "Misafiriniz masadaki QR kodu okutur, menünüz telefonunda açılır. Ürünleri ve fiyatları anında güncelleyin; baskı masrafına son.",
+            Ozellikler = ["Fotoğraflı, kategorili menü", "Fiyatları anında güncelleme", "Uygulama indirmeden açılır"],
+            Renk1 = "#fbbf24", Renk2 = "#ea580c", Ikon = "qr"
+        },
+        new()
+        {
+            Id = "davetiye", Ad = "Online Davetiye", Kisa = "Dijital davetiye ve LCV",
+            Kimin = "Düğün, nişan, kına ve özel günler",
+            Aciklama = "Özel gününüz için şık bir davetiye sayfası hazırlayın, linki WhatsApp'tan paylaşın, katılım yanıtlarını tek ekranda toplayın.",
+            Ozellikler = ["Size özel tasarım ve fotoğraf", "Konum, tarih ve geri sayım", "Katılım (LCV) takibi"],
+            Renk1 = "#fb7185", Renk2 = "#c026d3", Ikon = "davetiye"
+        },
+        new()
+        {
+            Id = "cevikpos", Ad = "ÇevikPOS", Kisa = "Satış noktası (POS) yazılımı",
+            Kimin = "Perakende, restoran ve kafeler",
+            Aciklama = "Kasada hızlı satış, stok ve şube yönetimi tek yazılımda. İnternet kesilse de satış sürer, bağlantı gelince veriler buluta aktarılır.",
+            Ozellikler = ["Hızlı satış ekranı", "İnternetsiz çalışma, bulut eşitleme", "Çok şube, tek merkezden yönetim"],
+            Renk1 = "#38bdf8", Renk2 = "#4f46e5", Ikon = "pos"
+        }
+    ];
+}
+
+public class BolumAyarlari
+{
+    [Display(Name = "Menü ve etiket adı"), Required(ErrorMessage = "Boş olamaz."), StringLength(30)]
+    public string UrunlerEtiket { get; set; } = "Ürünlerimiz";
+    [Display(Name = "Başlık"), StringLength(120)]
+    public string UrunlerBaslik { get; set; } = "Her işe uygun, *çevik* bir uygulama";
+    [Display(Name = "Açıklama"), StringLength(300)]
+    public string UrunlerAlt { get; set; } = "Her ürünümüz kendi adresinde çalışır. Kartın üzerine tıklayın, doğrudan uygulamaya geçin.";
+
+    [Display(Name = "Canlı ürün düğmesi"), Required(ErrorMessage = "Boş olamaz."), StringLength(40)]
+    public string CanliDugme { get; set; } = "Uygulamaya git";
+    [Display(Name = "Yakında ürün düğmesi"), Required(ErrorMessage = "Boş olamaz."), StringLength(40)]
+    public string YakindaDugme { get; set; } = "Yakında yayında";
+    [Display(Name = "Yakında düğmesinin alt yazısı"), StringLength(60)]
+    public string YakindaDugmeAlt { get; set; } = "Haber almak için yazın";
+
+    [Display(Name = "Menü ve etiket adı"), Required(ErrorMessage = "Boş olamaz."), StringLength(30)]
+    public string NedenEtiket { get; set; } = "Neden ÇevikPos";
+    [Display(Name = "Başlık"), StringLength(120)]
+    public string NedenBaslik { get; set; } = "Karmaşık değil, *işinize odaklı*";
+    [Display(Name = "Açıklama"), StringLength(300)]
+    public string NedenAlt { get; set; } = "Uygulamalarımızı sahadaki ihtiyaçlarla birlikte tasarlıyoruz: az tık, net ekranlar, hızlı sonuç.";
+
+    public List<NedenMaddesi> NedenMaddeleri { get; set; } =
+    [
+        new() { Ikon = "simsek", Renk1 = "#6366f1", Renk2 = "#4338ca", Baslik = "Dakikalar içinde kurulum", Metin = "Kurulum ve eğitim derdi yok. Hesabınızı açın, aynı gün kullanmaya başlayın." },
+        new() { Ikon = "cihaz", Renk1 = "#ec4899", Renk2 = "#be185d", Baslik = "Her cihazda çalışır", Metin = "Telefon, tablet ve bilgisayarda aynı kolay deneyim. Uygulama indirmek gerekmez." },
+        new() { Ikon = "kalkan", Renk1 = "#10b981", Renk2 = "#047857", Baslik = "Güvenli altyapı", Metin = "Şifreli bağlantı, kullanıcıya göre yetki ve düzenli yedekleme ile verileriniz korunur." },
+        new() { Ikon = "sohbet", Renk1 = "#f59e0b", Renk2 = "#ea580c", Baslik = "Yakın destek", Metin = "Sorunuz olduğunda karşınızda bir çağrı merkezi değil, ürünü geliştiren ekip var." }
+    ];
+
+    [Display(Name = "Menü ve etiket adı"), Required(ErrorMessage = "Boş olamaz."), StringLength(30)]
+    public string IletisimEtiket { get; set; } = "İletişim";
+    [Display(Name = "Başlık"), StringLength(120)]
+    public string IletisimBaslik { get; set; } = "Size uygun çözümü birlikte seçelim";
+    [Display(Name = "Açıklama"), StringLength(400)]
+    public string IletisimMetin { get; set; } = "Hangi ürünün işinize yarayacağından emin değil misiniz? Yazın, kısa bir görüşmeyle birlikte karar verelim. Özel yazılım talepleriniz için de buradayız.";
+}
+
+public class NedenMaddesi
+{
+    public string Ikon { get; set; } = "yildiz";
+    public string Renk1 { get; set; } = "#6366f1";
+    public string Renk2 { get; set; } = "#4338ca";
+    [StringLength(60)] public string Baslik { get; set; } = "";
+    [StringLength(240)] public string Metin { get; set; } = "";
+}
+
+public class IletisimAyarlari
+{
+    [Display(Name = "WhatsApp numarası"), StringLength(20)]
+    [RegularExpression(@"^[0-9 +()\-]*$", ErrorMessage = "Yalnızca rakam, boşluk ve + ( ) - kullanın.")]
+    public string Whatsapp { get; set; } = "";
+
+    [Display(Name = "WhatsApp alt yazısı"), StringLength(60)]
+    public string WhatsappAltYazi { get; set; } = "Hemen yazın, hızlı dönelim";
+
+    [Display(Name = "WhatsApp hazır mesajı"), StringLength(200)]
+    public string WhatsappMesaji { get; set; } = "Merhaba, ÇevikPos ürünleri hakkında bilgi almak istiyorum.";
+
+    [Display(Name = "Telefon"), StringLength(24)]
+    [RegularExpression(@"^[0-9 +()\-]*$", ErrorMessage = "Yalnızca rakam, boşluk ve + ( ) - kullanın.")]
+    public string Telefon { get; set; } = "";
+
+    [Display(Name = "E-posta"), StringLength(120)]
+    [RegularExpression(@"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "Geçerli bir e-posta adresi yazın.")]
+    public string Eposta { get; set; } = "";
+
+    [Display(Name = "Adres"), StringLength(200)]
+    public string Adres { get; set; } = "";
+}

@@ -1,0 +1,351 @@
+@page
+@model IndexModel
+@{
+    Layout = null;
+    var a = Model.Ayarlar;
+    var g = a.Genel;
+    var v = a.Vitrin;
+    var b = a.Bolumler;
+    var il = a.Iletisim;
+    var markaDuz = Gorunum.Duz(g.MarkaAdi);
+    var ozelLogo = Gorunum.GuvenliGorsel(g.LogoYolu);
+    var sutun = Model.Urunler.Count <= 4 ? Math.Max(Model.Urunler.Count, 1) : Model.Urunler.Count <= 6 ? 3 : 4;
+    var ok = Ikonlar.Sabit(Ikonlar.OkYolu);
+    var wa = Ikonlar.Sabit(Ikonlar.WhatsappYolu);
+
+    void Marka(bool ust)
+    {
+        <a href="/" class="marka" aria-label="@markaDuz ana sayfa">
+            @if (ozelLogo)
+            {
+                <img class="marka-gorsel" src="@g.LogoYolu" alt="@(g.MarkaAdiGoster ? "" : markaDuz)" height="42">
+            }
+            else
+            {
+                <svg class="marka-isaret" viewBox="0 0 48 48" aria-hidden="true">
+                    @if (ust)
+                    {
+                        <defs>
+                            <linearGradient id="markaRenk" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#6366f1" />
+                                <stop offset=".55" stop-color="#d946ef" />
+                                <stop offset="1" stop-color="#f97316" />
+                            </linearGradient>
+                        </defs>
+                    }
+                    <rect width="48" height="48" rx="13" fill="url(#markaRenk)" />
+                    <path d="M15 14.5 24.5 24 15 33.5M25 14.5 34.5 24 25 33.5" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            }
+            @if (g.MarkaAdiGoster || !ozelLogo)
+            {
+                <span class="marka-ad">@Gorunum.Vurgula(g.MarkaAdi)</span>
+            }
+        </a>
+    }
+
+    void Gorsel(Urun u, string sinif)
+    {
+        if (Gorunum.GuvenliGorsel(u.LogoYolu))
+        {
+            <span class="@sinif @(sinif)-logo"><img src="@u.LogoYolu" alt="" width="96" height="96" loading="lazy"></span>
+        }
+        else
+        {
+            <span class="@sinif">@Ikonlar.Svg(u.Ikon)</span>
+        }
+    }
+
+    void Durum(Urun u)
+    {
+        if (u.CanliMi)
+        {
+            <span class="durum durum-canli"><span class="durum-nokta"></span>Canlı</span>
+        }
+        else
+        {
+            <span class="durum">Yakında</span>
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>@g.SeoBaslik</title>
+    <meta name="description" content="@g.SeoAciklama">
+    <meta name="theme-color" content="#0a0f24">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="@markaDuz">
+    <meta property="og:title" content="@g.SeoBaslik">
+    <meta property="og:description" content="@g.SeoAciklama">
+    <meta property="og:url" content="@Model.MutlakAdres("/")">
+    @if (ozelLogo)
+    {
+        <meta property="og:image" content="@Model.MutlakAdres(g.LogoYolu)">
+        <link rel="icon" href="@g.LogoYolu">
+        <link rel="apple-touch-icon" href="@g.LogoYolu">
+    }
+    else
+    {
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    }
+    <link rel="canonical" href="@Model.MutlakAdres("/")">
+    <link rel="stylesheet" href="~/assets/style.css" asp-append-version="true">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="atla" href="#urunler">İçeriğe geç</a>
+
+<header class="ust" id="ust">
+    <div class="kap ust-ic">
+        @{ Marka(true); }
+
+        <nav class="menu" id="menu" aria-label="Ana menü">
+            <a href="#urunler">@b.UrunlerEtiket</a>
+            <a href="#neden">@b.NedenEtiket</a>
+            <a href="#iletisim">@b.IletisimEtiket</a>
+            @if (Model.Whatsapp is not null)
+            {
+                <a class="dugme dugme-wa menu-wa" href="@Model.Whatsapp" rel="noopener">@wa WhatsApp'tan yazın</a>
+            }
+        </nav>
+
+        <div class="ust-sag">
+            @if (Model.Whatsapp is not null)
+            {
+                <a class="dugme dugme-wa ust-wa" href="@Model.Whatsapp" rel="noopener">@wa WhatsApp</a>
+            }
+            <button class="menu-dugme" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- Giriş: masaüstünde ekranın tamamını doldurur -->
+    <section class="giris">
+        <div class="giris-zemin" aria-hidden="true">
+            <span class="leke leke-1"></span>
+            <span class="leke leke-2"></span>
+            <span class="leke leke-3"></span>
+            <span class="leke leke-4"></span>
+        </div>
+        <div class="kap giris-ic">
+            <div class="giris-metin">
+                @if (!string.IsNullOrWhiteSpace(v.Rozet))
+                {
+                    <span class="rozet"><span class="rozet-nokta"></span>@v.Rozet</span>
+                }
+                <h1>@Gorunum.Vurgula(v.Baslik)</h1>
+                @if (!string.IsNullOrWhiteSpace(v.AltMetin))
+                {
+                    <p class="giris-alt">@v.AltMetin</p>
+                }
+                <div class="giris-dugmeler">
+                    <a class="dugme dugme-renkli dugme-buyuk" href="#urunler">@v.AnaDugme @ok</a>
+                    @if (Model.Whatsapp is not null && !string.IsNullOrWhiteSpace(v.IkinciDugme))
+                    {
+                        <a class="dugme dugme-cam dugme-buyuk" href="@Model.Whatsapp" rel="noopener">@wa @v.IkinciDugme</a>
+                    }
+                </div>
+                @{ var sayilar = v.Sayilar.Where(s => !string.IsNullOrWhiteSpace(s.Deger)).ToList(); }
+                @if (sayilar.Count > 0)
+                {
+                    <dl class="sayilar" style="--sayi:@sayilar.Count">
+                        @foreach (var s in sayilar)
+                        {
+                            <div><dt>@Model.SayiDegeri(s.Deger)</dt><dd>@s.Aciklama</dd></div>
+                        }
+                    </dl>
+                }
+            </div>
+
+            <div class="mozaik">
+                @foreach (var u in Model.Urunler)
+                {
+                    var hedef = u.CanliMi ? u.Adres : "#urun-" + u.Id;
+                    <a class="karo" href="@hedef" rel="@(u.CanliMi ? "noopener" : null)" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)">
+                        <span class="karo-ust">@{ Gorsel(u, "karo-ikon"); Durum(u); }</span>
+                        <span class="karo-ad">@u.Ad</span>
+                        <span class="karo-kisa">@u.Kisa</span>
+                        <span class="karo-iz" aria-hidden="true">@Ikonlar.Svg(u.Ikon)</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Ürünler -->
+    <section class="bolum bolum-acik" id="urunler">
+        <div class="kap">
+            <div class="baslik-blok">
+                <span class="ust-etiket">@b.UrunlerEtiket</span>
+                <h2>@Gorunum.Vurgula(b.UrunlerBaslik)</h2>
+                @if (!string.IsNullOrWhiteSpace(b.UrunlerAlt))
+                {
+                    <p>@b.UrunlerAlt</p>
+                }
+            </div>
+            <div class="kartlar" style="--sutun:@sutun">
+                @foreach (var u in Model.Urunler)
+                {
+                    var ozellikler = u.Ozellikler.Where(o => !string.IsNullOrWhiteSpace(o)).Take(4).ToList();
+                    <article class="kart@(u.CanliMi ? " kart-canli" : "")" id="urun-@u.Id" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)" data-gorun>
+                        <div class="kart-ust">
+                            @{ Gorsel(u, "kart-ikon"); Durum(u); }
+                            <span class="kart-iz" aria-hidden="true">@Ikonlar.Svg(u.Ikon)</span>
+                        </div>
+                        <div class="kart-govde">
+                            @if (!string.IsNullOrWhiteSpace(u.Kimin))
+                            {
+                                <p class="kart-kimin">@u.Kimin</p>
+                            }
+                            <h3>@u.Ad</h3>
+                            @if (!string.IsNullOrWhiteSpace(u.Kisa))
+                            {
+                                <p class="kart-kisa">@u.Kisa</p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(u.Aciklama))
+                            {
+                                <p class="kart-aciklama">@u.Aciklama</p>
+                            }
+                            @if (ozellikler.Count > 0)
+                            {
+                                <ul class="kart-ozellik">
+                                    @foreach (var o in ozellikler)
+                                    {
+                                        <li><span class="tik">@Ikonlar.Sabit(Ikonlar.TikYolu)</span>@o</li>
+                                    }
+                                </ul>
+                            }
+                            @if (u.CanliMi)
+                            {
+                                <a class="kart-dugme kart-dugme-canli" href="@u.Adres" rel="noopener">
+                                    <span><b>@b.CanliDugme</b><small>@Gorunum.AlanAdi(u.Adres)</small></span>@ok
+                                </a>
+                            }
+                            else if (Gorunum.BilgiAdresi(il, u) is { } bilgi)
+                            {
+                                <a class="kart-dugme kart-dugme-yakinda" href="@bilgi" rel="noopener">
+                                    <span><b>@b.YakindaDugme</b>@if (!string.IsNullOrWhiteSpace(b.YakindaDugmeAlt)) {<small>@b.YakindaDugmeAlt</small>}</span>@ok
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="kart-dugme kart-dugme-yakinda"><span><b>@b.YakindaDugme</b></span></span>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Neden -->
+    @{ var maddeler = b.NedenMaddeleri.Where(m => !string.IsNullOrWhiteSpace(m.Baslik)).ToList(); }
+    <section class="bolum" id="neden">
+        <div class="kap">
+            <div class="baslik-blok">
+                <span class="ust-etiket">@b.NedenEtiket</span>
+                <h2>@Gorunum.Vurgula(b.NedenBaslik)</h2>
+                @if (!string.IsNullOrWhiteSpace(b.NedenAlt))
+                {
+                    <p>@b.NedenAlt</p>
+                }
+            </div>
+            @if (maddeler.Count > 0)
+            {
+                <ul class="nedenler" style="--sutun:@(maddeler.Count is 3 or 5 or 6 ? 3 : 4)">
+                    @foreach (var m in maddeler)
+                    {
+                        <li data-gorun style="@Gorunum.RenkStili(m.Renk1, m.Renk2)">
+                            <span class="neden-ikon">@Ikonlar.Svg(m.Ikon)</span>
+                            <h3>@m.Baslik</h3>
+                            <p>@m.Metin</p>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+
+    <!-- İletişim -->
+    <section class="bolum bolum-iletisim" id="iletisim">
+        <div class="kap">
+            <div class="iletisim-pano@(Model.Kanallar.Count == 0 ? " iletisim-pano-tek" : "")" data-gorun>
+                <div class="iletisim-metin">
+                    <span class="ust-etiket ust-etiket-acik">@b.IletisimEtiket</span>
+                    <h2>@Gorunum.Vurgula(b.IletisimBaslik, "vurgu-acik")</h2>
+                    @if (!string.IsNullOrWhiteSpace(b.IletisimMetin))
+                    {
+                        <p>@b.IletisimMetin</p>
+                    }
+                </div>
+                @if (Model.Kanallar.Count > 0)
+                {
+                    <div class="iletisim-kanallar">
+                        @foreach (var k in Model.Kanallar)
+                        {
+                            <a class="kanal kanal-@k.Tur" href="@k.Adres" rel="@(k.DisLink ? "noopener" : null)">
+                                <span class="kanal-ikon">@Ikonlar.Sabit(k.IkonYolu)</span>
+                                <span class="kanal-metin"><b>@k.Baslik</b><span>@k.Deger</span></span>@ok
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="alt">
+    <div class="kap alt-ic">
+        <div class="alt-marka">
+            @{ Marka(false); }
+            @if (!string.IsNullOrWhiteSpace(g.AltBilgiMetni))
+            {
+                <p>@g.AltBilgiMetni</p>
+            }
+        </div>
+        <div>
+            <h3>@b.UrunlerEtiket</h3>
+            <ul class="alt-liste">
+                @foreach (var u in Model.Urunler)
+                {
+                    <li>
+                        <a href="@(u.CanliMi ? u.Adres : "#urun-" + u.Id)" rel="@(u.CanliMi ? "noopener" : null)">
+                            @u.Ad
+                            @if (!u.CanliMi)
+                            {
+                                <small>yakında</small>
+                            }
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+        @if (Model.Kanallar.Count > 0)
+        {
+            <div>
+                <h3>@b.IletisimEtiket</h3>
+                <ul class="alt-liste">
+                    @foreach (var k in Model.Kanallar)
+                    {
+                        <li><a href="@k.Adres" rel="@(k.DisLink ? "noopener" : null)">@k.KisaYazi</a></li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+    <div class="kap alt-telif">
+        <span>© @DateTime.Now.Year @markaDuz. Tüm hakları saklıdır.</span>
+        <a href="#ust">Başa dön ↑</a>
+    </div>
+</footer>
+
+<script src="~/assets/site.js" asp-append-version="true"></script>
+</body>
+</html>

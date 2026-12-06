@@ -1,0 +1,31 @@
+@page
+@model CevikposWeb.Pages.Yonetim.YedeklerModel
+@{
+    ViewData["Title"] = "Yedekler";
+    ViewData["Aciklama"] = "Her kayıttan önce önceki hâl otomatik yedeklenir; son 30 yedek saklanır.";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+
+@if (Model.Liste.Count == 0)
+{
+    <section class="panel bos">Henüz yedek yok. İlk kaydınızdan sonra burada görünür.</section>
+}
+else
+{
+    <section class="panel">
+        <ul class="yedek-listesi">
+            @foreach (var y in Model.Liste)
+            {
+                <li>
+                    <span>
+                        <b>@(y.Tarih?.ToString("d MMMM yyyy, HH:mm:ss", tr) ?? y.Ad)</b>
+                        <small>tarihindeki kayıttan önceki hâl</small>
+                    </span>
+                    <form method="post" asp-page-handler="GeriYukle" asp-route-ad="@y.Ad" data-onay="Site ayarları bu yedekteki hâline döndürülsün mü?">
+                        <button type="submit" class="d d-ikincil d-kucuk">Geri yükle</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </section>
+}

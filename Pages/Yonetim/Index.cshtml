@@ -1,0 +1,45 @@
+@page
+@model CevikposWeb.Pages.Yonetim.IndexModel
+@{
+    ViewData["Title"] = "Genel bakış";
+    ViewData["Aciklama"] = "Ana sayfadaki her şeyi buradan değiştirebilirsiniz. Kaydettiğiniz anda sitede görünür.";
+    var urunler = Model.Ayarlar.Urunler;
+    var bolumler = new (string Sayfa, string Ad, string Aciklama, string Ikon, string R1, string R2)[]
+    {
+        ("/Yonetim/Genel", "Marka ve SEO", "Logo, marka adı, sekme başlığı, Google açıklaması", "yildiz", "#818cf8", "#4f46e5"),
+        ("/Yonetim/Vitrin", "Giriş bölümü", "Ana başlık, açıklama, düğmeler ve sayılar", "simsek", "#f472b6", "#c026d3"),
+        ("/Yonetim/Urunler", "Ürünler", "Ekleme, sıralama, link, durum, renk ve logo", "iade", "#34d399", "#047857"),
+        ("/Yonetim/Bolumler", "Bölüm metinleri", "Ürünler, Neden ve İletişim bölümlerinin yazıları", "sohbet", "#fbbf24", "#ea580c"),
+        ("/Yonetim/Iletisim", "İletişim", "WhatsApp, telefon, e-posta ve adres", "cihaz", "#38bdf8", "#2563eb"),
+        ("/Yonetim/Yedekler", "Yedekler", "Önceki kayıtlara geri dönme", "bulut", "#a78bfa", "#6d28d9")
+    };
+}
+
+<div class="ozet">
+    <div class="ozet-kutu"><b>@urunler.Count(u => u.Gorunur)</b><span>sitede görünen ürün</span></div>
+    <div class="ozet-kutu"><b>@urunler.Count(u => u.Gorunur && u.CanliMi)</b><span>canlı ürün</span></div>
+    <div class="ozet-kutu"><b>@urunler.Count(u => u.Gorunur && !u.CanliMi)</b><span>"Yakında" ürün</span></div>
+</div>
+
+@if (Model.Eksikler.Count > 0)
+{
+    <section class="panel panel-uyari">
+        <h2>Yayından önce tamamlanması önerilenler</h2>
+        <ul class="liste-isaretli">
+            @foreach (var e in Model.Eksikler)
+            {
+                <li>@e</li>
+            }
+        </ul>
+    </section>
+}
+
+<div class="kisayollar">
+    @foreach (var b in bolumler)
+    {
+        <a asp-page="@b.Sayfa" class="kisayol" style="@Gorunum.RenkStili(b.R1, b.R2)">
+            <span class="kisayol-ikon">@Ikonlar.Svg(b.Ikon)</span>
+            <span><b>@b.Ad</b><small>@b.Aciklama</small></span>
+        </a>
+    }
+</div>

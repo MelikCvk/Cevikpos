@@ -1,0 +1,66 @@
+@page
+@model CevikposWeb.Pages.Yonetim.VitrinModel
+@{
+    ViewData["Title"] = "Giriş bölümü";
+    ViewData["Aciklama"] = "Sayfa açılınca ilk görünen, ekranı dolduran koyu renkli bölüm.";
+}
+
+<form method="post" class="form">
+    <div asp-validation-summary="ModelOnly" class="uyari uyari-hata"></div>
+
+    <section class="panel">
+        <h2>Başlık ve açıklama</h2>
+        <div class="alan">
+            <label asp-for="Form.Rozet"></label>
+            <input asp-for="Form.Rozet" maxlength="80">
+            <p class="ipucu">Başlığın üstündeki küçük kapsül. Boş bırakırsanız görünmez.</p>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.Baslik"></label>
+            <input asp-for="Form.Baslik" maxlength="120" class="buyuk">
+            <p class="ipucu">Yıldız içine aldığınız kelime renkli yazılır: <code>İşinizi *hızlandıran* dijital çözümler</code></p>
+            <span asp-validation-for="Form.Baslik" class="hata"></span>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.AltMetin"></label>
+            <textarea asp-for="Form.AltMetin" rows="3" maxlength="400"></textarea>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Düğmeler</h2>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.AnaDugme"></label>
+                <input asp-for="Form.AnaDugme" maxlength="40">
+                <p class="ipucu">Ürünler bölümüne kaydırır.</p>
+                <span asp-validation-for="Form.AnaDugme" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.IkinciDugme"></label>
+                <input asp-for="Form.IkinciDugme" maxlength="40">
+                <p class="ipucu">WhatsApp'ı açar. WhatsApp numarası yoksa ya da boş bırakırsanız görünmez.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Sayılar</h2>
+        <p class="panel-alt">Düğmelerin altındaki üç kısa bilgi. <code>{urun_sayisi}</code> yazarsanız sitede görünen ürün sayısı otomatik yazılır. Değeri boş bırakılan satır görünmez.</p>
+        @for (var i = 0; i < Model.Form.Sayilar.Count; i++)
+        {
+            <div class="alanlar satir">
+                <div class="alan">
+                    <label asp-for="Form.Sayilar[i].Deger">@(i + 1). değer</label>
+                    <input asp-for="Form.Sayilar[i].Deger" maxlength="24">
+                </div>
+                <div class="alan">
+                    <label asp-for="Form.Sayilar[i].Aciklama">@(i + 1). açıklama</label>
+                    <input asp-for="Form.Sayilar[i].Aciklama" maxlength="60">
+                </div>
+            </div>
+        }
+    </section>
+
+    <div class="kaydet-cubugu"><button type="submit" class="d d-ana">Kaydet</button></div>
+</form>

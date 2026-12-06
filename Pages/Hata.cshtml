@@ -1,0 +1,28 @@
+@page
+@model HataModel
+@{
+    Layout = null;
+    var bulunamadi = Model.Kod == 404;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>@(bulunamadi ? "Sayfa bulunamadı" : "Bir sorun oluştu") · ÇevikPos</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/assets/style.css" asp-append-version="true">
+</head>
+<body>
+<main class="giris hata-sayfasi">
+    <div class="giris-zemin" aria-hidden="true"><span class="leke leke-1"></span><span class="leke leke-2"></span></div>
+    <div class="kap hata-ic">
+        <span class="rozet"><span class="rozet-nokta"></span>@Model.Kod</span>
+        <h1>@(bulunamadi ? "Aradığınız sayfa bulunamadı" : "Bir sorun oluştu")</h1>
+        <p class="giris-alt">@(bulunamadi ? "Bağlantı değişmiş ya da kaldırılmış olabilir." : "Lütfen birkaç dakika sonra tekrar deneyin.")</p>
+        <div class="giris-dugmeler"><a class="dugme dugme-renkli dugme-buyuk" href="/">Ana sayfaya dön</a></div>
+    </div>
+</main>
+</body>
+</html>

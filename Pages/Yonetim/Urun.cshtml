@@ -1,0 +1,158 @@
+@page "{id?}"
+@model CevikposWeb.Pages.Yonetim.UrunModel
+@{
+    ViewData["Title"] = Model.Yeni ? "Yeni ürün" : Model.Form.Ad;
+    ViewData["Aciklama"] = Model.Yeni ? "Yeni bir ürün ya da hizmet kartı ekleyin." : "Ürün kartındaki her şeyi buradan değiştirebilirsiniz.";
+    var paletler = new (string Ad, string R1, string R2)[]
+    {
+        ("Zümrüt", "#10b981", "#047857"), ("Turuncu", "#fbbf24", "#ea580c"), ("Pembe", "#fb7185", "#c026d3"),
+        ("Mavi", "#38bdf8", "#4f46e5"), ("Mor", "#a78bfa", "#6d28d9"), ("Kırmızı", "#f87171", "#b91c1c"),
+        ("Turkuaz", "#2dd4bf", "#0f766e"), ("Lacivert", "#64748b", "#1e293b")
+    };
+    var logo = Model.MevcutLogo;
+}
+
+<form method="post" enctype="multipart/form-data" class="form" data-urun-formu>
+    <div asp-validation-summary="ModelOnly" class="uyari uyari-hata"></div>
+
+    <div class="urun-duzen">
+        <div class="urun-sol">
+            <section class="panel">
+                <h2>Temel bilgiler</h2>
+                <div class="alanlar">
+                    <div class="alan">
+                        <label asp-for="Form.Ad"></label>
+                        <input asp-for="Form.Ad" maxlength="40" data-bagla="ad" required>
+                        <span asp-validation-for="Form.Ad" class="hata"></span>
+                    </div>
+                    <div class="alan">
+                        <label asp-for="Form.Kisa"></label>
+                        <input asp-for="Form.Kisa" maxlength="60" data-bagla="kisa">
+                        <p class="ipucu">Örnek: Mağaza iade takibi</p>
+                    </div>
+                    <div class="alan">
+                        <label asp-for="Form.Kimin"></label>
+                        <input asp-for="Form.Kimin" maxlength="70">
+                        <p class="ipucu">Kartın üstünde küçük harflerle görünür.</p>
+                    </div>
+                    <div class="alan">
+                        <label asp-for="Form.Id"></label>
+                        <input asp-for="Form.Id" maxlength="40" spellcheck="false" placeholder="otomatik">
+                        <p class="ipucu">Sayfa içi bağlantı için. Boş bırakırsanız addan üretilir.</p>
+                        <span asp-validation-for="Form.Id" class="hata"></span>
+                    </div>
+                </div>
+                <div class="alan">
+                    <label asp-for="Form.Aciklama"></label>
+                    <textarea asp-for="Form.Aciklama" rows="3" maxlength="400"></textarea>
+                </div>
+                <fieldset class="alan">
+                    <legend>Özellikler</legend>
+                    <p class="ipucu">Kartta tik işaretiyle listelenir. Boş bıraktıklarınız görünmez.</p>
+                    <div class="alanlar">
+                        @for (var i = 0; i < Model.Form.Ozellikler.Count; i++)
+                        {
+                            <div>
+                                <input asp-for="Form.Ozellikler[i]" maxlength="60" aria-label="@(i + 1). özellik" placeholder="@(i + 1). özellik">
+                                <span asp-validation-for="Form.Ozellikler[i]" class="hata"></span>
+                            </div>
+                        }
+                    </div>
+                </fieldset>
+            </section>
+
+            <section class="panel">
+                <h2>Durum ve link</h2>
+                <fieldset class="alan">
+                    <legend>Durum</legend>
+                    <div class="secenekler">
+                        <label class="secenek">
+                            <input type="radio" asp-for="Form.Durum" value="@UrunDurumu.Canli" data-bagla="durum">
+                            <span><b>Canlı</b><small>Kart tıklanınca aşağıdaki adrese gider.</small></span>
+                        </label>
+                        <label class="secenek">
+                            <input type="radio" asp-for="Form.Durum" value="@UrunDurumu.Yakinda" data-bagla="durum">
+                            <span><b>Yakında</b><small>Düğme WhatsApp'tan bilgi isteme mesajı açar.</small></span>
+                        </label>
+                    </div>
+                </fieldset>
+                <div class="alan">
+                    <label asp-for="Form.Adres"></label>
+                    <input asp-for="Form.Adres" type="url" maxlength="200" placeholder="https://urun.cevikpos.com" inputmode="url" spellcheck="false">
+                    <p class="ipucu">Ürünün alt alan adı. “Yakında” ürünlerde boş bırakılabilir.</p>
+                    <span asp-validation-for="Form.Adres" class="hata"></span>
+                </div>
+                <label class="secim"><input type="checkbox" asp-for="Form.Gorunur"> Sitede göster</label>
+            </section>
+        </div>
+
+        <div class="urun-sag">
+            <section class="panel panel-yapiskan">
+                <h2>Görünüm</h2>
+                <div class="onizleme-kart" style="@Gorunum.RenkStili(Model.Form.Renk1, Model.Form.Renk2)" data-onizleme-kart>
+                    <div class="onizleme-ust">
+                        <span class="onizleme-ikon" data-onizleme-ikon>
+                            @if (Gorunum.GuvenliGorsel(logo))
+                            {
+                                <img src="@logo" alt="">
+                            }
+                            else
+                            {
+                                @Ikonlar.Svg(Model.Form.Ikon)
+                            }
+                        </span>
+                        <span class="onizleme-durum" data-onizleme-durum>@(Model.Form.Durum == UrunDurumu.Canli ? "● Canlı" : "Yakında")</span>
+                    </div>
+                    <b data-onizleme-ad>@(string.IsNullOrWhiteSpace(Model.Form.Ad) ? "Ürün adı" : Model.Form.Ad)</b>
+                    <small data-onizleme-kisa>@Model.Form.Kisa</small>
+                </div>
+
+                <fieldset class="alan">
+                    <legend>Renk</legend>
+                    <div class="paletler">
+                        @foreach (var p in paletler)
+                        {
+                            <button type="button" class="palet" style="@Gorunum.RenkStili(p.R1, p.R2)" data-palet="@p.R1 @p.R2" title="@p.Ad" aria-label="@p.Ad renk"></button>
+                        }
+                    </div>
+                    <div class="renkler">
+                        <label>Açık ton <input type="color" asp-for="Form.Renk1" data-bagla="renk1"></label>
+                        <label>Koyu ton <input type="color" asp-for="Form.Renk2" data-bagla="renk2"></label>
+                    </div>
+                    <span asp-validation-for="Form.Renk1" class="hata"></span>
+                    <span asp-validation-for="Form.Renk2" class="hata"></span>
+                </fieldset>
+
+                <fieldset class="alan">
+                    <legend>İkon</legend>
+                    <div class="ikonlar">
+                        @foreach (var ik in Ikonlar.Liste)
+                        {
+                            <label class="ikon-secim" title="@ik.Ad">
+                                <input type="radio" name="Form.Ikon" value="@ik.Kod" checked="@(Model.Form.Ikon == ik.Kod)" data-bagla="ikon">
+                                <span>@Ikonlar.Svg(ik.Kod)</span>
+                                <span class="gizli-metin">@ik.Ad</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+
+                <div class="alan">
+                    <label for="Logo">Logo (isteğe bağlı)</label>
+                    <input type="file" id="Logo" name="Logo" accept="image/png,image/jpeg,image/webp" data-onizleme>
+                    <p class="ipucu">Yüklerseniz ikon yerine görünür. Kare PNG/JPG/WebP, en fazla 2 MB.</p>
+                    <span asp-validation-for="Logo" class="hata"></span>
+                    @if (Gorunum.GuvenliGorsel(logo))
+                    {
+                        <label class="secim"><input type="checkbox" asp-for="LogoKaldir"> Logoyu kaldır, ikonu kullan</label>
+                    }
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="kaydet-cubugu">
+        <a asp-page="/Yonetim/Urunler" class="d d-ikincil">Vazgeç</a>
+        <button type="submit" class="d d-ana">@(Model.Yeni ? "Ürünü ekle" : "Kaydet")</button>
+    </div>
+</form>

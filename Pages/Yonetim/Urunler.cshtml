@@ -1,0 +1,68 @@
+@page
+@model CevikposWeb.Pages.Yonetim.UrunlerModel
+@{
+    ViewData["Title"] = "Ürünler";
+    ViewData["Aciklama"] = "Sitede ve giriş bölümündeki renkli kutucuklarda bu sırayla görünür.";
+    var adet = Model.Urunler.Count;
+}
+
+<div class="arac-cubugu">
+    <a asp-page="/Yonetim/Urun" class="d d-ana">+ Yeni ürün ekle</a>
+</div>
+
+@if (adet == 0)
+{
+    <section class="panel bos">Henüz ürün yok. “Yeni ürün ekle” ile başlayın.</section>
+}
+
+<ul class="urun-listesi">
+    @for (var i = 0; i < adet; i++)
+    {
+        var u = Model.Urunler[i];
+        <li class="urun-satir@(u.Gorunur ? "" : " gizli")" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)">
+            <span class="urun-rozet">
+                @if (Gorunum.GuvenliGorsel(u.LogoYolu))
+                {
+                    <img src="@u.LogoYolu" alt="">
+                }
+                else
+                {
+                    @Ikonlar.Svg(u.Ikon)
+                }
+            </span>
+            <div class="urun-bilgi">
+                <b>@u.Ad</b>
+                <span class="urun-etiketler">
+                    @if (u.CanliMi)
+                    {
+                        <span class="etiket etiket-canli">Canlı</span>
+                    }
+                    else
+                    {
+                        <span class="etiket">Yakında</span>
+                    }
+                    @if (!u.Gorunur)
+                    {
+                        <span class="etiket etiket-gizli">Gizli</span>
+                    }
+                    <small>@(string.IsNullOrWhiteSpace(u.Adres) ? "Link yok" : Gorunum.AlanAdi(u.Adres))</small>
+                </span>
+            </div>
+            <div class="urun-islemler">
+                <form method="post" asp-page-handler="Tasi" asp-route-id="@u.Id" asp-route-yon="-1">
+                    <button class="d-ikon" type="submit" title="Yukarı taşı" aria-label="@u.Ad yukarı taşı" disabled="@(i == 0)">↑</button>
+                </form>
+                <form method="post" asp-page-handler="Tasi" asp-route-id="@u.Id" asp-route-yon="1">
+                    <button class="d-ikon" type="submit" title="Aşağı taşı" aria-label="@u.Ad aşağı taşı" disabled="@(i == adet - 1)">↓</button>
+                </form>
+                <form method="post" asp-page-handler="Gorunurluk" asp-route-id="@u.Id">
+                    <button class="d d-ikincil d-kucuk" type="submit">@(u.Gorunur ? "Gizle" : "Göster")</button>
+                </form>
+                <a asp-page="/Yonetim/Urun" asp-route-id="@u.Id" class="d d-ana d-kucuk">Düzenle</a>
+                <form method="post" asp-page-handler="Sil" asp-route-id="@u.Id" data-onay="“@u.Ad” silinsin mi? (Yedekler sayfasından geri alınabilir.)">
+                    <button class="d d-tehlike d-kucuk" type="submit">Sil</button>
+                </form>
+            </div>
+        </li>
+    }
+</ul>

@@ -1,0 +1,118 @@
+@page
+@model CevikposWeb.Pages.Yonetim.BolumlerModel
+@{
+    ViewData["Title"] = "Bölüm metinleri";
+    ViewData["Aciklama"] = "Ürünler, Neden ve İletişim bölümlerinin başlıkları ve yazıları. Etiket adları üst menüde de kullanılır.";
+}
+
+<form method="post" class="form">
+    <div asp-validation-summary="ModelOnly" class="uyari uyari-hata"></div>
+    <p class="panel-alt">Başlıklarda yıldız içine aldığınız kısım renkli yazılır: <code>Her işe uygun, *çevik* bir uygulama</code></p>
+
+    <section class="panel">
+        <h2>Ürünler bölümü</h2>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.UrunlerEtiket"></label>
+                <input asp-for="Form.UrunlerEtiket" maxlength="30">
+                <span asp-validation-for="Form.UrunlerEtiket" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.UrunlerBaslik"></label>
+                <input asp-for="Form.UrunlerBaslik" maxlength="120">
+            </div>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.UrunlerAlt"></label>
+            <textarea asp-for="Form.UrunlerAlt" rows="2" maxlength="300"></textarea>
+        </div>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.CanliDugme"></label>
+                <input asp-for="Form.CanliDugme" maxlength="40">
+                <span asp-validation-for="Form.CanliDugme" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.YakindaDugme"></label>
+                <input asp-for="Form.YakindaDugme" maxlength="40">
+                <span asp-validation-for="Form.YakindaDugme" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.YakindaDugmeAlt"></label>
+                <input asp-for="Form.YakindaDugmeAlt" maxlength="60">
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Neden bölümü</h2>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.NedenEtiket"></label>
+                <input asp-for="Form.NedenEtiket" maxlength="30">
+                <span asp-validation-for="Form.NedenEtiket" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.NedenBaslik"></label>
+                <input asp-for="Form.NedenBaslik" maxlength="120">
+            </div>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.NedenAlt"></label>
+            <textarea asp-for="Form.NedenAlt" rows="2" maxlength="300"></textarea>
+        </div>
+
+        <h3>Maddeler</h3>
+        <p class="panel-alt">En fazla @BolumlerModel.AzamiMadde madde. Başlığı boş bırakılan madde sitede görünmez.</p>
+        <div class="maddeler">
+            @for (var i = 0; i < Model.Form.NedenMaddeleri.Count; i++)
+            {
+                var m = Model.Form.NedenMaddeleri[i];
+                var bos = string.IsNullOrWhiteSpace(m.Baslik);
+                <fieldset class="madde@(bos ? " madde-bos" : "")" style="@Gorunum.RenkStili(m.Renk1, m.Renk2)" data-madde>
+                    <legend>@(i + 1). madde@(bos ? " (boş)" : "")</legend>
+                    <div class="madde-ust">
+                        <span class="madde-ikon" data-madde-ikon>@Ikonlar.Svg(m.Ikon)</span>
+                        <select asp-for="Form.NedenMaddeleri[i].Ikon" aria-label="@(i + 1). madde ikonu" data-madde-ikon-sec>
+                            @foreach (var ik in Ikonlar.Liste)
+                            {
+                                <option value="@ik.Kod">@ik.Ad</option>
+                            }
+                        </select>
+                        <input type="color" asp-for="Form.NedenMaddeleri[i].Renk1" aria-label="@(i + 1). madde açık renk" data-madde-renk="1">
+                        <input type="color" asp-for="Form.NedenMaddeleri[i].Renk2" aria-label="@(i + 1). madde koyu renk" data-madde-renk="2">
+                    </div>
+                    <input asp-for="Form.NedenMaddeleri[i].Baslik" maxlength="60" placeholder="Başlık" aria-label="@(i + 1). madde başlığı">
+                    <textarea asp-for="Form.NedenMaddeleri[i].Metin" rows="2" maxlength="240" placeholder="Kısa açıklama" aria-label="@(i + 1). madde açıklaması"></textarea>
+                </fieldset>
+            }
+        </div>
+        <template id="ikon-sablonlari">
+            @foreach (var ik in Ikonlar.Liste)
+            {
+                <span data-ikon="@ik.Kod">@Ikonlar.Svg(ik.Kod)</span>
+            }
+        </template>
+    </section>
+
+    <section class="panel">
+        <h2>İletişim bölümü</h2>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.IletisimEtiket"></label>
+                <input asp-for="Form.IletisimEtiket" maxlength="30">
+                <span asp-validation-for="Form.IletisimEtiket" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.IletisimBaslik"></label>
+                <input asp-for="Form.IletisimBaslik" maxlength="120">
+            </div>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.IletisimMetin"></label>
+            <textarea asp-for="Form.IletisimMetin" rows="3" maxlength="400"></textarea>
+        </div>
+    </section>
+
+    <div class="kaydet-cubugu"><button type="submit" class="d d-ana">Kaydet</button></div>
+</form>

@@ -1,0 +1,132 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using CevikposWeb.Models;
+
+namespace CevikposWeb.Services;
+
+/// <summary>App_Data altındaki dosya yolları. Bu klasör yayın paketine girmez.</summary>
+public sealed class VeriYollari
+{
+    public VeriYollari(string kok)
+    {
+        Kok = kok;
+        Directory.CreateDirectory(Kok);
+        Directory.CreateDirectory(YuklemeKlasoru);
+        Directory.CreateDirectory(YedekKlasoru);
+    }
+
+    public string Kok { get; }
+    public string AyarDosyasi => Path.Combine(Kok, "ayarlar.json");
+    public string YoneticiDosyasi => Path.Combine(Kok, "yonetici.json");
+    public string KurulumKoduDosyasi => Path.Combine(Kok, "kurulum-kodu.txt");
+    public string YuklemeKlasoru => Path.Combine(Kok, "yuklenen");
+    public string YedekKlasoru => Path.Combine(Kok, "yedekler");
+    public string AnahtarKlasoru => Path.Combine(Kok, "anahtarlar");
+
+    /// <summary>Sunucuda App_Data yazma izni yoksa burada hata verir.</summary>
+    public void YazmaDene()
+    {
+        var deneme = Path.Combine(Kok, ".yazma-denemesi");
+        File.WriteAllText(deneme, DateTime.UtcNow.ToString("O"));
+        File.Delete(deneme);
+    }
+}
+
+/// <summary>
+/// Site ayarlarını JSON dosyasında tutar. Okumalar bellekteki kopyadan yapılır;
+/// her kayıttan önce önceki sürüm App_Data/yedekler klasörüne alınır.
+/// </summary>
+public sealed class AyarDeposu
+{
+    private const int SaklananYedek = 30;
+
+    internal static readonly JsonSerializerOptions JsonSecenekleri = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    private readonly VeriYollari _yollar;
+    private readonly ILogger<AyarDeposu> _log;
+    private readonly Lock _kilit = new();
+    private SiteAyarlari _ayarlar;
+
+    public AyarDeposu(VeriYollari yollar, ILogger<AyarDeposu> log)
+    {
+        _yollar = yollar;
+        _log = log;
+        _ayarlar = DosyadanOku() ?? new SiteAyarlari();
+    }
+
+    /// <summary>Geçerli ayarlar. Yalnızca okuyun; değiştirmek için <see cref="Guncelle"/> kullanın.</summary>
+    public SiteAyarlari Oku() => Volatile.Read(ref _ayarlar);
+
+    /// <summary>Düzenleme formları için bağımsız bir kopya.</summary>
+    public SiteAyarlari Kopya() => Kopyala(Oku());
+
+    /// <summary>Ayarların bir kopyasını değiştirip kaydeder.</summary>
+    public void Guncelle(Action<SiteAyarlari> degistir)
+    {
+        lock (_kilit)
+        {
+            var kopya = Kopyala(_ayarlar);
+            degistir(kopya);
+            Yaz(kopya);
+            Volatile.Write(ref _ayarlar, kopya);
+        }
+    }
+
+    public IReadOnlyList<FileInfo> Yedekler() =>
+        new DirectoryInfo(_yollar.YedekKlasoru).GetFiles("ayarlar-*.json")
+            .OrderByDescending(f => f.Name).ToList();
+
+    /// <summary>Seçilen yedeği geri yükler (geri yüklemeden önce güncel hali de yedeklenir).</summary>
+    public bool YedektenDon(string dosyaAdi)
+    {
+        var ad = Path.GetFileName(dosyaAdi);
+        if (!System.Text.RegularExpressions.Regex.IsMatch(ad, @"^ayarlar-[0-9-]+\.json$")) return false;
+        var yol = Path.Combine(_yollar.YedekKlasoru, ad);
+        if (!File.Exists(yol)) return false;
+        var yedek = JsonSerializer.Deserialize<SiteAyarlari>(File.ReadAllText(yol), JsonSecenekleri);
+        if (yedek is null) return false;
+        lock (_kilit)
+        {
+            Yaz(yedek);
+            Volatile.Write(ref _ayarlar, yedek);
+        }
+        return true;
+    }
+
+    private SiteAyarlari? DosyadanOku()
+    {
+        if (!File.Exists(_yollar.AyarDosyasi)) return null;
+        try
+        {
+            return JsonSerializer.Deserialize<SiteAyarlari>(File.ReadAllText(_yollar.AyarDosyasi), JsonSecenekleri);
+        }
+        catch (Exception ex)
+        {
+            // Bozuk dosyanın üzerine yazmıyoruz; varsayılanlarla açılır, ilk kayıtta bozuk dosya yedeklenir.
+            _log.LogError(ex, "ayarlar.json okunamadı, varsayılan ayarlar kullanılıyor.");
+            return null;
+        }
+    }
+
+    private void Yaz(SiteAyarlari ayarlar)
+    {
+        var hedef = _yollar.AyarDosyasi;
+        if (File.Exists(hedef))
+        {
+            var yedekAdi = $"ayarlar-{DateTime.Now:yyyyMMdd-HHmmss-fff}.json";
+            File.Copy(hedef, Path.Combine(_yollar.YedekKlasoru, yedekAdi), overwrite: true);
+            foreach (var eski in Yedekler().Skip(SaklananYedek)) eski.Delete();
+        }
+
+        var gecici = hedef + ".tmp";
+        File.WriteAllText(gecici, JsonSerializer.Serialize(ayarlar, JsonSecenekleri));
+        File.Move(gecici, hedef, overwrite: true);
+    }
+
+    private static SiteAyarlari Kopyala(SiteAyarlari a) =>
+        JsonSerializer.Deserialize<SiteAyarlari>(JsonSerializer.Serialize(a, JsonSecenekleri), JsonSecenekleri)!;
+}
