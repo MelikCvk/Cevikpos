@@ -79,8 +79,16 @@ jobs:
             echo "::error::FTP kökü webspace kökü gibi görünüyor ama httpdocs yok; yükleme durduruldu."; exit 1
           fi
 
-          # 1) Bakım sayfası: IIS uygulamayı durdurur, DLL kilitleri kalkar
-          yukle deploy/app_offline.htm "${SITE_DIR}app_offline.htm"
+          # 1) Bakım sayfası: IIS uygulamayı durdurur, DLL kilitleri kalkar.
+          #    Sitenin kendi ürettiği (paneldeki logo ve marka adıyla) sürüm varsa o kullanılır.
+          BAKIM=deploy/app_offline.htm
+          if ftp -o bakim.htm "ftp://$FTP_SERVER${SITE_DIR}App_Data/bakim.htm" 2>/dev/null \
+             && [ -s bakim.htm ] && grep -q '</html>' bakim.htm; then
+            BAKIM=bakim.htm; echo "Bakım sayfası: sitenin ürettiği (panel logosu)"
+          else
+            echo "Bakım sayfası: varsayılan"
+          fi
+          yukle "$BAKIM" "${SITE_DIR}app_offline.htm"
           sleep 10
 
           # 2) App_Data yoksa boş olarak oluştur (varsa içeriğine dokunulmaz)

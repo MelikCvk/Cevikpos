@@ -56,6 +56,14 @@ public sealed class AyarDeposu
         _yollar = yollar;
         _log = log;
         _ayarlar = DosyadanOku() ?? new SiteAyarlari();
+        BakimSayfasiniYaz(_ayarlar);
+    }
+
+    /// <summary>Güncelleme sırasında gösterilecek sayfayı güncel logo ve marka adıyla yeniler.</summary>
+    private void BakimSayfasiniYaz(SiteAyarlari ayarlar)
+    {
+        try { BakimSayfasi.Yaz(ayarlar, _yollar); }
+        catch (Exception ex) { _log.LogWarning(ex, "bakim.htm yazılamadı."); }
     }
 
     /// <summary>Geçerli ayarlar. Yalnızca okuyun; değiştirmek için <see cref="Guncelle"/> kullanın.</summary>
@@ -125,6 +133,7 @@ public sealed class AyarDeposu
         var gecici = hedef + ".tmp";
         File.WriteAllText(gecici, JsonSerializer.Serialize(ayarlar, JsonSecenekleri));
         File.Move(gecici, hedef, overwrite: true);
+        BakimSayfasiniYaz(ayarlar);
     }
 
     private static SiteAyarlari Kopyala(SiteAyarlari a) =>
