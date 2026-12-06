@@ -1,5 +1,7 @@
 # main dalına her push'ta siteyi derler ve cevikpos.com'a (Plesk, FTPS) yükler.
-# Gerekli secret: FTP_PASSWORD (GitHub → Settings → Secrets and variables → Actions)
+# Secret'lar (GitHub → Settings → Secrets and variables → Actions):
+#   FTP_PASSWORD  zorunlu
+#   FTP_USERNAME  isteğe bağlı; yalnızca httpdocs'a erişen ayrı FTP hesabı açıldıysa (yoksa "cevikpos")
 # Sunucudaki App_Data klasörüne (ayarlar, yönetici hesabı, logolar) hiçbir zaman yazılmaz.
 name: cevikpos.com yayını
 
@@ -18,8 +20,8 @@ jobs:
     timeout-minutes: 30
     env:
       FTP_SERVER: 104.247.162.18
-      FTP_USERNAME: cevikpos
-      SITE_DIR: /httpdocs/
+      # Ayrı FTP hesabı açıldıysa FTP_USERNAME secret'ı; yoksa aboneliğin ana hesabı
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME || 'cevikpos' }}
       SITE_HOST: cevikpos.com
 
     steps:
@@ -58,7 +60,7 @@ jobs:
           dene() {
             for i in 1 2 3 4 5 6 7 8; do
               if ftp "$@"; then return 0; fi
-              echo "Yeniden deneniyor ($i)..."; sleep $((i * 3))
+              echo "Yeniden deneniyor ($i)..." >&2; sleep $((i * 3))
             done
             return 1
           }
@@ -66,9 +68,15 @@ jobs:
             dene --ftp-create-dirs -T "$1" "ftp://$FTP_SERVER$2" || { echo "::error::Yüklenemedi: $2"; return 1; }
           }
 
-          # 0) Hedef klasör gerçekten var mı (yanlış yola site kurmayalım)
-          dene --list-only -o /dev/null "ftp://$FTP_SERVER$SITE_DIR" \
-            || { echo "::error::$SITE_DIR klasörü FTP'de bulunamadı. SITE_DIR ayarını kontrol edin."; exit 1; }
+          # 0) Hedef klasörü bul: FTP hesabının ana klasörü ya webspace köküdür (içinde httpdocs olur)
+          #    ya da doğrudan httpdocs'tur (yalnızca siteye erişen ayrı hesap)
+          kok=$(dene --list-only "ftp://$FTP_SERVER/") \
+            || { echo "::error::FTP'ye bağlanılamadı (kullanıcı adı / şifre?)."; exit 1; }
+          if printf '%s\n' "$kok" | tr -d '\r' | grep -qx 'httpdocs'; then SITE_DIR=/httpdocs/; else SITE_DIR=/; fi
+          echo "Hedef klasör: $SITE_DIR"
+          if [ "$SITE_DIR" = "/" ] && printf '%s\n' "$kok" | tr -d '\r' | grep -qx 'iadego.cevikpos.com'; then
+            echo "::error::FTP kökü webspace kökü gibi görünüyor ama httpdocs yok; yükleme durduruldu."; exit 1
+          fi
 
           # 1) Bakım sayfası: IIS uygulamayı durdurur, DLL kilitleri kalkar
           yukle deploy/app_offline.htm "${SITE_DIR}app_offline.htm"
