@@ -32,6 +32,7 @@ public class VitrinModel(AyarDeposu depo) : PageModel
             AltMetin = Form.AltMetin.Trim(),
             AnaDugme = Form.AnaDugme.Trim(),
             IkinciDugme = Form.IkinciDugme.Trim(),
+            TerminalMesaji = Form.TerminalMesaji.Trim(),
             Sayilar = Form.Sayilar.Take(SayiAdedi)
                 .Select(s => new Sayi { Deger = s.Deger.Trim(), Aciklama = s.Aciklama.Trim() }).ToList()
         });

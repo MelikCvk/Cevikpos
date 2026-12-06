@@ -39,8 +39,17 @@
             <div class="alan">
                 <label asp-for="Form.IkinciDugme"></label>
                 <input asp-for="Form.IkinciDugme" maxlength="40">
-                <p class="ipucu">WhatsApp'ı açar. WhatsApp numarası yoksa ya da boş bırakırsanız görünmez.</p>
+                <p class="ipucu">WhatsApp'ı açar; numara yoksa İletişim bölümüne kaydırır. Boş bırakırsanız görünmez.</p>
             </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Terminal penceresi</h2>
+        <p class="panel-alt">Sağdaki terminal, ürün listesini ve durumlarını Ürünler sayfasından kendisi yazar. Buradan yalnızca en alttaki cevap satırını değiştirirsiniz.</p>
+        <div class="alan">
+            <label asp-for="Form.TerminalMesaji"></label>
+            <input asp-for="Form.TerminalMesaji" maxlength="90">
         </div>
     </section>
 

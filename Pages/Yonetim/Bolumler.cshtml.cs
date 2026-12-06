@@ -8,6 +8,7 @@ namespace CevikposWeb.Pages.Yonetim;
 public class BolumlerModel(AyarDeposu depo) : PageModel
 {
     public const int AzamiMadde = 6;
+    public const int AzamiAdim = 6;
 
     [BindProperty] public BolumAyarlari Form { get; set; } = new();
     [TempData] public string? Bilgi { get; set; }
@@ -37,8 +38,21 @@ public class BolumlerModel(AyarDeposu depo) : PageModel
                 Renk2 = Gorunum.Renk(m.Renk2, "#4f46e5")
             }).ToList();
 
+        var adimlar = Form.SurecAdimlari.Take(AzamiAdim)
+            .Where(s => !string.IsNullOrWhiteSpace(s.Baslik))
+            .Select(s => new SurecAdimi { Baslik = s.Baslik.Trim(), Metin = s.Metin.Trim() })
+            .ToList();
+        var teknolojiler = string.Join(", ", Form.Teknolojiler
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+
         depo.Guncelle(a => a.Bolumler = new BolumAyarlari
         {
+            SurecEtiket = Form.SurecEtiket.Trim(),
+            SurecBaslik = Form.SurecBaslik.Trim(),
+            SurecAlt = Form.SurecAlt.Trim(),
+            SurecAdimlari = adimlar,
+            TeknolojiBaslik = Form.TeknolojiBaslik.Trim(),
+            Teknolojiler = teknolojiler,
             UrunlerEtiket = Form.UrunlerEtiket.Trim(),
             UrunlerBaslik = Form.UrunlerBaslik.Trim(),
             UrunlerAlt = Form.UrunlerAlt.Trim(),
@@ -61,5 +75,7 @@ public class BolumlerModel(AyarDeposu depo) : PageModel
     {
         Form.NedenMaddeleri = Form.NedenMaddeleri.Take(AzamiMadde).ToList();
         while (Form.NedenMaddeleri.Count < AzamiMadde) Form.NedenMaddeleri.Add(new NedenMaddesi());
+        Form.SurecAdimlari = Form.SurecAdimlari.Take(AzamiAdim).ToList();
+        while (Form.SurecAdimlari.Count < AzamiAdim) Form.SurecAdimlari.Add(new SurecAdimi());
     }
 }

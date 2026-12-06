@@ -16,12 +16,16 @@
 </head>
 <body>
 <main class="giris hata-sayfasi">
-    <div class="giris-zemin" aria-hidden="true"><span class="leke leke-1"></span><span class="leke leke-2"></span></div>
-    <div class="kap hata-ic">
-        <span class="rozet"><span class="rozet-nokta"></span>@Model.Kod</span>
-        <h1>@(bulunamadi ? "Aradığınız sayfa bulunamadı" : "Bir sorun oluştu")</h1>
-        <p class="giris-alt">@(bulunamadi ? "Bağlantı değişmiş ya da kaldırılmış olabilir." : "Lütfen birkaç dakika sonra tekrar deneyin.")</p>
-        <div class="giris-dugmeler"><a class="dugme dugme-renkli dugme-buyuk" href="/">Ana sayfaya dön</a></div>
+    <div class="giris-zemin" aria-hidden="true">
+        <span class="aurora aurora-1"></span><span class="aurora aurora-2"></span><span class="izgara"></span>
+    </div>
+    <div class="kap giris-ic">
+        <div>
+            <span class="rozet"><span class="rozet-nokta"></span>HTTP @Model.Kod</span>
+            <h1>@(bulunamadi ? "Aradığınız sayfa bulunamadı" : "Bir sorun oluştu")</h1>
+            <p class="giris-alt">@(bulunamadi ? "Bağlantı değişmiş ya da kaldırılmış olabilir." : "Lütfen birkaç dakika sonra tekrar deneyin.")</p>
+            <div class="giris-dugmeler"><a class="dugme dugme-renkli dugme-buyuk" href="/">Ana sayfaya dön</a></div>
+        </div>
     </div>
 </main>
 </body>

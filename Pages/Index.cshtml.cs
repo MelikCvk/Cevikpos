@@ -10,11 +10,21 @@ public class IndexModel(AyarDeposu depo) : PageModel
     public IReadOnlyList<Urun> Urunler { get; private set; } = [];
     public string? Whatsapp { get; private set; }
     public IReadOnlyList<Kanal> Kanallar { get; private set; } = [];
+    public IReadOnlyList<string> Teknolojiler { get; private set; } = [];
+    public IReadOnlyList<SurecAdimi> Adimlar { get; private set; } = [];
+    public int CanliSayisi => Urunler.Count(u => u.CanliMi);
+
+    /// <summary>Süreç adımlarının yanında görünen, git geçmişini andıran kısa kodlar (süs).</summary>
+    public static readonly string[] Ozetler = ["a3f9c1e", "7b2d04f", "e91c5a2", "4f0b8d3", "c6e2a97", "1d8f3b5"];
 
     public void OnGet()
     {
         Ayarlar = depo.Oku();
         Urunler = Ayarlar.Urunler.Where(u => u.Gorunur).ToList();
+        Teknolojiler = Ayarlar.Bolumler.Teknolojiler
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Take(30).ToList();
+        Adimlar = Ayarlar.Bolumler.SurecAdimlari.Where(s => !string.IsNullOrWhiteSpace(s.Baslik)).Take(6).ToList();
         var il = Ayarlar.Iletisim;
         Whatsapp = Gorunum.WhatsappAdresi(il, il.WhatsappMesaji);
 

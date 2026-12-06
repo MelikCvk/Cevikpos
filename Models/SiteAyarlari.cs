@@ -24,7 +24,7 @@ public class GenelAyarlar
     public bool MarkaAdiGoster { get; set; } = true;
 
     [Display(Name = "Sekme başlığı (SEO)"), Required(ErrorMessage = "Sekme başlığı boş olamaz."), StringLength(90)]
-    public string SeoBaslik { get; set; } = "ÇevikPos · İşletmeler için dijital çözümler";
+    public string SeoBaslik { get; set; } = "ÇevikPos · Yazılım stüdyosu ve işletme uygulamaları";
 
     [Display(Name = "Google açıklaması (SEO)"), StringLength(300)]
     public string SeoAciklama { get; set; } = "ÇevikPos; mağaza, restoran ve özel günler için kolay kullanılan uygulamalar geliştirir: İadeGo iade takibi, QR Menü, Online Davetiye ve ÇevikPOS satış yazılımı.";
@@ -36,25 +36,28 @@ public class GenelAyarlar
 public class VitrinAyarlari
 {
     [Display(Name = "Üstteki küçük rozet"), StringLength(80)]
-    public string Rozet { get; set; } = "Yerli yazılım · Bulut tabanlı çözümler";
+    public string Rozet { get; set; } = "Yazılım stüdyosu · Yerli ve özgün kod";
 
     [Display(Name = "Ana başlık"), Required(ErrorMessage = "Ana başlık boş olamaz."), StringLength(120)]
-    public string Baslik { get; set; } = "İşinizi *hızlandıran* dijital çözümler";
+    public string Baslik { get; set; } = "Fikrinizi *çalışan yazılıma* dönüştürüyoruz";
 
     [Display(Name = "Açıklama"), StringLength(400)]
-    public string AltMetin { get; set; } = "ÇevikPos; mağaza, restoran ve özel günleriniz için kolay kullanılan, telefonda da bilgisayarda da çalışan uygulamalar geliştirir. İhtiyacınız olanı seçin, hemen başlayın.";
+    public string AltMetin { get; set; } = "ÇevikPos; işletmeler için telefonda da bilgisayarda da çalışan uygulamalar tasarlar, geliştirir ve yayında tutar. Hazır ürünlerimizi hemen kullanın ya da size özel yazılımı birlikte kuralım.";
 
     [Display(Name = "Birinci düğme"), Required(ErrorMessage = "Düğme yazısı boş olamaz."), StringLength(40)]
-    public string AnaDugme { get; set; } = "Ürünleri keşfedin";
+    public string AnaDugme { get; set; } = "Ürünleri incele";
 
     [Display(Name = "İkinci düğme (WhatsApp)"), StringLength(40)]
-    public string IkinciDugme { get; set; } = "Bize yazın";
+    public string IkinciDugme { get; set; } = "Projenizi konuşalım";
+
+    [Display(Name = "Terminaldeki son satır"), StringLength(90)]
+    public string TerminalMesaji { get; set; } = "İhtiyacınızı anlatın, birlikte tasarlayıp kodlayalım.";
 
     public List<Sayi> Sayilar { get; set; } =
     [
         new() { Deger = "{urun_sayisi}", Aciklama = "ürün ve hizmet" },
-        new() { Deger = "Her cihaz", Aciklama = "telefon · tablet · bilgisayar" },
-        new() { Deger = "Yerli", Aciklama = "yazılım ve Türkçe destek" }
+        new() { Deger = "Uçtan uca", Aciklama = "tasarım · kod · yayın · destek" },
+        new() { Deger = "Her cihaz", Aciklama = "telefon · tablet · bilgisayar" }
     ];
 }
 
@@ -178,11 +181,38 @@ public class BolumAyarlari
     ];
 
     [Display(Name = "Menü ve etiket adı"), Required(ErrorMessage = "Boş olamaz."), StringLength(30)]
+    public string SurecEtiket { get; set; } = "Nasıl çalışıyoruz";
+    [Display(Name = "Başlık"), StringLength(120)]
+    public string SurecBaslik { get; set; } = "Fikirden *canlı ürüne*";
+    [Display(Name = "Açıklama"), StringLength(300)]
+    public string SurecAlt { get; set; } = "Her projeyi aynı disiplinle yürütüyoruz: önce dinliyor, sonra tasarlıyor, test ederek kodluyor ve yayına aldıktan sonra da yanınızda kalıyoruz.";
+
+    public List<SurecAdimi> SurecAdimlari { get; set; } =
+    [
+        new() { Baslik = "Dinliyoruz", Metin = "İşinizi yerinde anlıyoruz: hangi adım zaman kaybettiriyor, hangi bilgi kayboluyor?" },
+        new() { Baslik = "Tasarlıyoruz", Metin = "Ekranları sizinle birlikte çiziyoruz. Kod yazmadan önce akışı birlikte onaylıyoruz." },
+        new() { Baslik = "Geliştiriyoruz", Metin = "Modern altyapıyla, test ederek kodluyoruz. İlerlemeyi adım adım görürsünüz." },
+        new() { Baslik = "Yayına alıyoruz", Metin = "Kurulum, veri aktarımı ve ekip eğitimi bizden. Sizin işiniz sadece kullanmak." },
+        new() { Baslik = "Yanınızdayız", Metin = "Güncellemeler, yedekler ve destek sürer. Geri bildiriminiz bir sonraki sürüme girer." }
+    ];
+
+    [Display(Name = "Teknoloji şeridi başlığı"), StringLength(60)]
+    public string TeknolojiBaslik { get; set; } = "Kullandığımız teknolojiler";
+    [Display(Name = "Teknolojiler (virgülle ayırın)"), StringLength(500)]
+    public string Teknolojiler { get; set; } = "ASP.NET Core, C#, Laravel, PHP, Next.js, React, TypeScript, MySQL, REST API, PWA";
+
+    [Display(Name = "Menü ve etiket adı"), Required(ErrorMessage = "Boş olamaz."), StringLength(30)]
     public string IletisimEtiket { get; set; } = "İletişim";
     [Display(Name = "Başlık"), StringLength(120)]
-    public string IletisimBaslik { get; set; } = "Size uygun çözümü birlikte seçelim";
+    public string IletisimBaslik { get; set; } = "Aklınızdaki projeyi *konuşalım*";
     [Display(Name = "Açıklama"), StringLength(400)]
-    public string IletisimMetin { get; set; } = "Hangi ürünün işinize yarayacağından emin değil misiniz? Yazın, kısa bir görüşmeyle birlikte karar verelim. Özel yazılım talepleriniz için de buradayız.";
+    public string IletisimMetin { get; set; } = "Hazır ürünlerimizden biri mi, yoksa size özel bir yazılım mı? Yazın; kısa bir görüşmeyle ihtiyacınızı netleştirip size en uygun yolu birlikte seçelim.";
+}
+
+public class SurecAdimi
+{
+    [StringLength(40)] public string Baslik { get; set; } = "";
+    [StringLength(200)] public string Metin { get; set; } = "";
 }
 
 public class NedenMaddesi
