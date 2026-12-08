@@ -146,7 +146,7 @@ app.MapGet("/robots.txt", (HttpRequest r) => Results.Text(
 app.MapGet("/marka-logosu", (AyarDeposu depo) =>
 {
     var logo = depo.Oku().Genel.LogoYolu;
-    return Gorunum.GuvenliGorsel(logo) ? Results.Redirect(logo) : Results.NotFound();
+    return Results.Redirect(Gorunum.GuvenliGorsel(logo) ? logo : "/img/marka.png");
 });
 app.MapGet("/sitemap.xml", (HttpRequest r, AyarDeposu depo) =>
 {

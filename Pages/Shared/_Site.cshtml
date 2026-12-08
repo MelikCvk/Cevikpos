@@ -46,20 +46,7 @@
             }
             else
             {
-                <svg class="marka-isaret" viewBox="0 0 48 48" aria-hidden="true">
-                    @if (ust)
-                    {
-                        <defs>
-                            <linearGradient id="markaRenk" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0" stop-color="#6366f1" />
-                                <stop offset=".55" stop-color="#d946ef" />
-                                <stop offset="1" stop-color="#f97316" />
-                            </linearGradient>
-                        </defs>
-                    }
-                    <rect width="48" height="48" rx="13" fill="url(#markaRenk)" />
-                    <path d="M15 14.5 24.5 24 15 33.5M25 14.5 34.5 24 25 33.5" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+                <img class="marka-isaret" src="/img/marka.png" alt="" width="38" height="38">
             }
             @if (g.MarkaAdiGoster || !ozelLogo)
             {
@@ -80,7 +67,7 @@
     {
         <meta name="google-site-verification" content="@g.GoogleDogrulama">
     }
-    <meta name="theme-color" content="#060818">
+    <meta name="theme-color" content="#0c0d10">
     <meta name="color-scheme" content="dark">
     <link rel="canonical" href="@(kok + yol)">
     <meta property="og:type" content="website">
