@@ -1,0 +1,88 @@
+@page
+@model CevikposWeb.Pages.Yonetim.HizmetlerModel
+@{
+    ViewData["Title"] = "Web çözümleri";
+    ViewData["Aciklama"] = "Web sitesi kurulumu, özel yazılım, hosting gibi sunduğunuz hizmetler. Ana sayfada Ürünler bölümünün hemen altında görünür.";
+}
+
+<form method="post" class="form">
+    <div asp-validation-summary="ModelOnly" class="uyari uyari-hata"></div>
+    <p class="panel-alt">Başlıkta yıldız içine aldığınız kısım renkli yazılır: <code>İşletmenize özel *web yazılım çözümleri*</code></p>
+
+    <section class="panel">
+        <h2>Bölüm</h2>
+        <label class="secim"><input type="checkbox" asp-for="Form.Gorunur"> Bölümü sitede göster</label>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.Etiket"></label>
+                <input asp-for="Form.Etiket" maxlength="30">
+                <span asp-validation-for="Form.Etiket" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.Baslik"></label>
+                <input asp-for="Form.Baslik" maxlength="120">
+            </div>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.Alt"></label>
+            <textarea asp-for="Form.Alt" rows="2" maxlength="300"></textarea>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Teklif düğmesi</h2>
+        <p class="panel-alt">Düğme, İletişim sayfasındaki WhatsApp numarasına aşağıdaki hazır mesajla gider. Numara yoksa sayfadaki İletişim bölümüne iner.</p>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.Dugme"></label>
+                <input asp-for="Form.Dugme" maxlength="40">
+                <span asp-validation-for="Form.Dugme" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.DugmeAlt"></label>
+                <input asp-for="Form.DugmeAlt" maxlength="120">
+            </div>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.WhatsappMesaji"></label>
+            <textarea asp-for="Form.WhatsappMesaji" rows="2" maxlength="200"></textarea>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Hizmetler</h2>
+        <p class="panel-alt">En fazla @HizmetlerModel.AzamiHizmet hizmet, sitede bu sırayla görünür. Başlığı boş bırakılan hizmet görünmez. Etiketleri virgülle ayırın (en fazla 4).</p>
+        <div class="maddeler">
+            @for (var i = 0; i < Model.Form.Maddeler.Count; i++)
+            {
+                var m = Model.Form.Maddeler[i];
+                var bos = string.IsNullOrWhiteSpace(m.Baslik);
+                <fieldset class="madde@(bos ? " madde-bos" : "")" style="@Gorunum.RenkStili(m.Renk1, m.Renk2)" data-madde>
+                    <legend>@(i + 1). hizmet@(bos ? " (boş)" : "")</legend>
+                    <div class="madde-ust">
+                        <span class="madde-ikon" data-madde-ikon>@Ikonlar.Svg(m.Ikon)</span>
+                        <select asp-for="Form.Maddeler[i].Ikon" aria-label="@(i + 1). hizmet ikonu" data-madde-ikon-sec>
+                            @foreach (var ik in Ikonlar.Liste)
+                            {
+                                <option value="@ik.Kod">@ik.Ad</option>
+                            }
+                        </select>
+                        <input type="color" asp-for="Form.Maddeler[i].Renk1" aria-label="@(i + 1). hizmet açık renk" data-madde-renk="1">
+                        <input type="color" asp-for="Form.Maddeler[i].Renk2" aria-label="@(i + 1). hizmet koyu renk" data-madde-renk="2">
+                    </div>
+                    <input asp-for="Form.Maddeler[i].Baslik" maxlength="60" placeholder="Başlık" aria-label="@(i + 1). hizmet başlığı">
+                    <textarea asp-for="Form.Maddeler[i].Metin" rows="4" maxlength="240" placeholder="Kısa açıklama" aria-label="@(i + 1). hizmet açıklaması"></textarea>
+                    <input asp-for="Form.Maddeler[i].Etiketler" maxlength="120" placeholder="Etiketler: Mobil uyumlu, SEO" aria-label="@(i + 1). hizmet etiketleri">
+                </fieldset>
+            }
+        </div>
+        <template id="ikon-sablonlari">
+            @foreach (var ik in Ikonlar.Liste)
+            {
+                <span data-ikon="@ik.Kod">@Ikonlar.Svg(ik.Kod)</span>
+            }
+        </template>
+    </section>
+
+    <div class="kaydet-cubugu"><button type="submit" class="d d-ana">Kaydet</button></div>
+</form>

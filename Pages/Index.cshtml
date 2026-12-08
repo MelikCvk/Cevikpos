@@ -6,6 +6,8 @@
     var g = a.Genel;
     var v = a.Vitrin;
     var b = a.Bolumler;
+    var h = a.Hizmetler;
+    var hizmetVar = Model.Hizmetler.Count > 0;
     var markaDuz = Gorunum.Duz(g.MarkaAdi);
     var ozelLogo = Gorunum.GuvenliGorsel(g.LogoYolu);
     var ok = Ikonlar.Sabit(Ikonlar.OkYolu);
@@ -117,6 +119,10 @@
 
         <nav class="menu" id="menu" aria-label="Ana menü">
             <a href="#urunler">@b.UrunlerEtiket</a>
+            @if (hizmetVar)
+            {
+                <a href="#hizmetler">@h.Etiket</a>
+            }
             @if (Model.Adimlar.Count > 0)
             {
                 <a href="#surec">@b.SurecEtiket</a>
@@ -213,9 +219,9 @@
                         <span>@Gorunum.AlanAdi(ilkCanli.Adres)<small><span class="durum-nokta"></span> yayında</small></span>
                     </a>
                 }
-                <a class="cip cip-2" href="#iletisim">
+                <a class="cip cip-2" href="@(hizmetVar ? "#hizmetler" : "#iletisim")">
                     <span class="cip-ikon">@kod</span>
-                    <span>Özel yazılım<small>size özel geliştirme</small></span>
+                    <span>Web ve özel yazılım<small>size özel geliştirme</small></span>
                 </a>
             </div>
         </div>
@@ -339,6 +345,50 @@
         </div>
     </section>
 
+    <!-- Web çözümleri -->
+    @if (hizmetVar)
+    {
+        <section class="bolum bolum-hizmet" id="hizmetler">
+            <div class="kap">
+                <div class="baslik-blok">
+                    @{ Etiket(No(), h.Etiket); }
+                    <h2>@Gorunum.Vurgula(h.Baslik)</h2>
+                    @if (!string.IsNullOrWhiteSpace(h.Alt))
+                    {
+                        <p>@h.Alt</p>
+                    }
+                </div>
+                <ul class="hizmetler" style="--sutun:@(Model.Hizmetler.Count is 4 or 8 ? 4 : 3)">
+                    @foreach (var hz in Model.Hizmetler)
+                    {
+                        var etiketler = hz.EtiketListesi().ToList();
+                        <li class="hizmet isik" data-gorun style="@Gorunum.RenkStili(hz.Renk1, hz.Renk2)">
+                            <span class="hizmet-ikon">@Ikonlar.Svg(hz.Ikon)</span>
+                            <h3>@hz.Baslik</h3>
+                            @if (!string.IsNullOrWhiteSpace(hz.Metin))
+                            {
+                                <p>@hz.Metin</p>
+                            }
+                            @if (etiketler.Count > 0)
+                            {
+                                <ul class="hizmet-etiketler">
+                                    @foreach (var e in etiketler)
+                                    {
+                                        <li>@e</li>
+                                    }
+                                </ul>
+                            }
+                        </li>
+                    }
+                </ul>
+                <div class="hizmet-cta" data-gorun>
+                    <p>@h.DugmeAlt</p>
+                    <a class="dugme dugme-renkli dugme-buyuk" href="@Model.HizmetTeklifAdresi" rel="@(Model.HizmetTeklifAdresi.StartsWith("http") ? "noopener" : null)">@(Model.HizmetTeklifAdresi.StartsWith("http") ? wa : kod) @h.Dugme</a>
+                </div>
+            </div>
+        </section>
+    }
+
     <!-- Süreç -->
     @if (Model.Adimlar.Count > 0)
     {
@@ -447,7 +497,7 @@
 </main>
 
 <footer class="alt">
-    <div class="kap alt-ic">
+    <div class="kap alt-ic" style="--alt-sutun:@(1 + (hizmetVar ? 1 : 0) + (Model.Kanallar.Count > 0 ? 1 : 0))">
         <div class="alt-marka">
             @{ Marka(false); }
             @if (!string.IsNullOrWhiteSpace(g.AltBilgiMetni))
@@ -472,6 +522,18 @@
                 }
             </ul>
         </div>
+        @if (hizmetVar)
+        {
+            <div>
+                <h3>@h.Etiket</h3>
+                <ul class="alt-liste">
+                    @foreach (var hz in Model.Hizmetler.Take(6))
+                    {
+                        <li><a href="#hizmetler">@hz.Baslik</a></li>
+                    }
+                </ul>
+            </div>
+        }
         @if (Model.Kanallar.Count > 0)
         {
             <div>

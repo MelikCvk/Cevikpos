@@ -12,6 +12,8 @@ public class IndexModel(AyarDeposu depo) : PageModel
     public IReadOnlyList<Kanal> Kanallar { get; private set; } = [];
     public IReadOnlyList<string> Teknolojiler { get; private set; } = [];
     public IReadOnlyList<SurecAdimi> Adimlar { get; private set; } = [];
+    public IReadOnlyList<Hizmet> Hizmetler { get; private set; } = [];
+    public string HizmetTeklifAdresi { get; private set; } = "#iletisim";
     public int CanliSayisi => Urunler.Count(u => u.CanliMi);
 
     /// <summary>Süreç adımlarının yanında görünen, git geçmişini andıran kısa kodlar (süs).</summary>
@@ -27,6 +29,10 @@ public class IndexModel(AyarDeposu depo) : PageModel
         Adimlar = Ayarlar.Bolumler.SurecAdimlari.Where(s => !string.IsNullOrWhiteSpace(s.Baslik)).Take(6).ToList();
         var il = Ayarlar.Iletisim;
         Whatsapp = Gorunum.WhatsappAdresi(il, il.WhatsappMesaji);
+
+        var h = Ayarlar.Hizmetler;
+        Hizmetler = h.Gorunur ? h.Maddeler.Where(m => !string.IsNullOrWhiteSpace(m.Baslik)).Take(9).ToList() : [];
+        HizmetTeklifAdresi = Gorunum.WhatsappAdresi(il, string.IsNullOrWhiteSpace(h.WhatsappMesaji) ? il.WhatsappMesaji : h.WhatsappMesaji) ?? "#iletisim";
 
         var kanallar = new List<Kanal>();
         if (Whatsapp is not null)

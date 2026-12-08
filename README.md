@@ -3,7 +3,7 @@
 ASP.NET Core 10 (Razor Pages). Ek NuGet paketi ve veritabanı yok; ayarlar JSON dosyasında tutulur.
 
 - **Ana sayfa** `/`: ayarlardan sunucuda üretilir.
-- **Yönetim paneli** `/yonetim`: marka/logo/SEO, giriş bölümü, ürünler (ekle, sırala, gizle, sil, renk, ikon, logo), bölüm metinleri, iletişim, yedekler, şifre.
+- **Yönetim paneli** `/yonetim`: marka/logo/SEO, giriş bölümü, ürünler (ekle, sırala, gizle, sil, renk, ikon, logo), web çözümleri (hizmetler), bölüm metinleri, iletişim, yedekler, şifre.
 
 ```
 Program.cs                 uygulama, güvenlik başlıkları, oturum

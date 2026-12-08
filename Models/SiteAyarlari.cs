@@ -9,6 +9,7 @@ public class SiteAyarlari
     public VitrinAyarlari Vitrin { get; set; } = new();
     public List<Urun> Urunler { get; set; } = Urun.Varsayilanlar();
     public BolumAyarlari Bolumler { get; set; } = new();
+    public HizmetAyarlari Hizmetler { get; set; } = new();
     public IletisimAyarlari Iletisim { get; set; } = new();
 }
 
@@ -207,6 +208,56 @@ public class BolumAyarlari
     public string IletisimBaslik { get; set; } = "Aklınızdaki projeyi *konuşalım*";
     [Display(Name = "Açıklama"), StringLength(400)]
     public string IletisimMetin { get; set; } = "Hazır ürünlerimizden biri mi, yoksa size özel bir yazılım mı? Yazın; kısa bir görüşmeyle ihtiyacınızı netleştirip size en uygun yolu birlikte seçelim.";
+}
+
+/// <summary>"Web yazılım çözümleri" bölümü: ÇevikPos'un sunduğu web sitesi ve yazılım hizmetleri.</summary>
+public class HizmetAyarlari
+{
+    [Display(Name = "Bölümü sitede göster")]
+    public bool Gorunur { get; set; } = true;
+
+    [Display(Name = "Menü ve etiket adı"), Required(ErrorMessage = "Boş olamaz."), StringLength(30)]
+    public string Etiket { get; set; } = "Web çözümleri";
+
+    [Display(Name = "Başlık"), StringLength(120)]
+    public string Baslik { get; set; } = "İşletmenize özel *web yazılım çözümleri*";
+
+    [Display(Name = "Açıklama"), StringLength(300)]
+    public string Alt { get; set; } = "Kurumsal web sitesinden size özel yönetim paneline kadar; tasarlıyor, kodluyor, yayına alıyor ve bakımını üstleniyoruz. Tek muhatap, uçtan uca hizmet.";
+
+    [Display(Name = "Teklif düğmesi"), Required(ErrorMessage = "Boş olamaz."), StringLength(40)]
+    public string Dugme { get; set; } = "Ücretsiz teklif alın";
+
+    [Display(Name = "Düğmenin yanındaki yazı"), StringLength(120)]
+    public string DugmeAlt { get; set; } = "İhtiyacınızı anlatın, aynı gün size özel teklif hazırlayalım.";
+
+    [Display(Name = "WhatsApp hazır mesajı"), StringLength(200)]
+    public string WhatsappMesaji { get; set; } = "Merhaba, web sitesi / yazılım hizmetiniz hakkında teklif almak istiyorum.";
+
+    public List<Hizmet> Maddeler { get; set; } =
+    [
+        new() { Ikon = "web", Renk1 = "#818cf8", Renk2 = "#4f46e5", Baslik = "Kurumsal web sitesi", Metin = "Firmanızı en iyi anlatan, hızlı açılan, telefonda kusursuz görünen ve Google'da bulunan bir site.", Etiketler = "Mobil uyumlu, SEO, Yönetim paneli" },
+        new() { Ikon = "sepet", Renk1 = "#f472b6", Renk2 = "#be185d", Baslik = "E-ticaret sitesi", Metin = "Ürünlerinizi internetten satın: ürün, stok, sipariş ve müşteri takibi tek panelde.", Etiketler = "Sipariş takibi, Stok, Kampanya" },
+        new() { Ikon = "kod", Renk1 = "#c084fc", Renk2 = "#7c3aed", Baslik = "Size özel web yazılımı", Metin = "Excel'le, kâğıtla yürüyen işlerinizi size özel bir web uygulamasına taşıyalım: talep, stok, randevu, rapor.", Etiketler = "Özel panel, Kullanıcı yetkileri, Raporlar" },
+        new() { Ikon = "cihaz", Renk1 = "#22d3ee", Renk2 = "#0e7490", Baslik = "Telefona kurulan web uygulaması", Metin = "Mağazadan indirmeden telefonun ana ekranına eklenen, uygulama gibi çalışan web uygulamaları (PWA).", Etiketler = "Ana ekrana ekle, Bildirim, Her cihaz" },
+        new() { Ikon = "sunucu", Renk1 = "#34d399", Renk2 = "#047857", Baslik = "Alan adı, hosting ve e-posta", Metin = "Alan adı, sunucu, SSL ve kurumsal e-posta kurulumu bizden; siteniz güvenle yayında kalsın.", Etiketler = "SSL, Kurumsal e-posta, Yedekleme" },
+        new() { Ikon = "kalkan", Renk1 = "#fbbf24", Renk2 = "#ea580c", Baslik = "Bakım ve destek", Metin = "Güncelleme, yedekleme, güvenlik ve içerik değişiklikleri bizde; siz işinize odaklanın.", Etiketler = "Düzenli yedek, Güvenlik, Hızlı destek" }
+    ];
+}
+
+public class Hizmet
+{
+    public string Ikon { get; set; } = "yildiz";
+    public string Renk1 { get; set; } = "#818cf8";
+    public string Renk2 { get; set; } = "#4f46e5";
+    [StringLength(60)] public string Baslik { get; set; } = "";
+    [StringLength(240)] public string Metin { get; set; } = "";
+
+    /// <summary>Kartın altındaki küçük etiketler, virgülle ayrılmış.</summary>
+    [StringLength(120)] public string Etiketler { get; set; } = "";
+
+    public IEnumerable<string> EtiketListesi() =>
+        Etiketler.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(4);
 }
 
 public class SurecAdimi
