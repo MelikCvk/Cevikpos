@@ -367,7 +367,7 @@ public class BlogYazisi
     [Display(Name = "Başlık"), Required(ErrorMessage = "Başlık boş olamaz."), StringLength(110)]
     public string Baslik { get; set; } = "";
 
-    [Display(Name = "Özet (Google açıklaması)"), Required(ErrorMessage = "Özet boş olamaz."), StringLength(170)]
+    [Display(Name = "Özet (Google açıklaması)"), Required(ErrorMessage = "Özet boş olamaz."), StringLength(180)]
     public string Ozet { get; set; } = "";
 
     [Display(Name = "Yazı"), Required(ErrorMessage = "Yazı boş olamaz."), StringLength(20000)]
