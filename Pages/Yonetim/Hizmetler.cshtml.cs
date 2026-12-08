@@ -8,6 +8,7 @@ namespace CevikposWeb.Pages.Yonetim;
 public class HizmetlerModel(AyarDeposu depo) : PageModel
 {
     public const int AzamiHizmet = 9;
+    public const int AzamiSoru = 8;
 
     [BindProperty] public HizmetAyarlari Form { get; set; } = new();
     [TempData] public string? Bilgi { get; set; }
@@ -38,6 +39,11 @@ public class HizmetlerModel(AyarDeposu depo) : PageModel
                 Renk2 = Gorunum.Renk(m.Renk2, "#4f46e5")
             }).ToList();
 
+        var sorular = Form.Sorular.Take(AzamiSoru)
+            .Where(q => !string.IsNullOrWhiteSpace(q.Baslik) && !string.IsNullOrWhiteSpace(q.Cevap))
+            .Select(q => new Soru { Baslik = q.Baslik.Trim(), Cevap = q.Cevap.Trim() })
+            .ToList();
+
         depo.Guncelle(a => a.Hizmetler = new HizmetAyarlari
         {
             Gorunur = Form.Gorunur,
@@ -47,7 +53,8 @@ public class HizmetlerModel(AyarDeposu depo) : PageModel
             Dugme = Form.Dugme.Trim(),
             DugmeAlt = Form.DugmeAlt.Trim(),
             WhatsappMesaji = Form.WhatsappMesaji.Trim(),
-            Maddeler = maddeler
+            Maddeler = maddeler,
+            Sorular = sorular
         });
         Bilgi = "Web çözümleri bölümü kaydedildi.";
         return RedirectToPage();
@@ -57,5 +64,7 @@ public class HizmetlerModel(AyarDeposu depo) : PageModel
     {
         Form.Maddeler = Form.Maddeler.Take(AzamiHizmet).ToList();
         while (Form.Maddeler.Count < AzamiHizmet) Form.Maddeler.Add(new Hizmet());
+        Form.Sorular = Form.Sorular.Take(AzamiSoru).ToList();
+        while (Form.Sorular.Count < AzamiSoru) Form.Sorular.Add(new Soru());
     }
 }

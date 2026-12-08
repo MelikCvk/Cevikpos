@@ -56,7 +56,18 @@ public sealed class AyarDeposu
         _yollar = yollar;
         _log = log;
         _ayarlar = DosyadanOku() ?? new SiteAyarlari();
+        EskiVarsayilanlariGuncelle(_ayarlar);
         BakimSayfasiniYaz(_ayarlar);
+    }
+
+    /// <summary>
+    /// Hiç değiştirilmemiş eski varsayılan SEO metinlerini yenileriyle değiştirir (yalnızca bellekte; ilk kayıtta dosyaya yazılır).
+    /// Yönetici kendi metnini yazdıysa dokunulmaz.
+    /// </summary>
+    private static void EskiVarsayilanlariGuncelle(SiteAyarlari a)
+    {
+        if (a.Genel.SeoBaslik == GenelAyarlar.EskiSeoBaslik) a.Genel.SeoBaslik = GenelAyarlar.YeniSeoBaslik;
+        if (a.Genel.SeoAciklama == GenelAyarlar.EskiSeoAciklama) a.Genel.SeoAciklama = GenelAyarlar.YeniSeoAciklama;
     }
 
     /// <summary>Güncelleme sırasında gösterilecek sayfayı güncel logo ve marka adıyla yeniler.</summary>

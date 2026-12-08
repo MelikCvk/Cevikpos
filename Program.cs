@@ -140,12 +140,20 @@ app.MapRazorPages();
 
 // Arama motorları için; adres, sayfadaki canonical bağlantı gibi isteğin geldiği alan adından üretilir
 app.MapGet("/robots.txt", (HttpRequest r) => Results.Text(
-    $"User-agent: *\nAllow: /\nDisallow: /yonetim\n\nSitemap: {r.Scheme}://{r.Host.ToUriComponent()}/sitemap.xml\n",
+    $"User-agent: *\nAllow: /\nDisallow: /yonetim\n\nSitemap: {SiteGorunumu.KokAdres(r)}/sitemap.xml\n",
     "text/plain; charset=utf-8"));
-app.MapGet("/sitemap.xml", (HttpRequest r) => Results.Text(
-    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" +
-    $"  <url><loc>{r.Scheme}://{r.Host.ToUriComponent()}/</loc></url>\n</urlset>\n",
-    "application/xml; charset=utf-8"));
+app.MapGet("/sitemap.xml", (HttpRequest r, AyarDeposu depo) =>
+{
+    var site = SiteGorunumu.Olustur(depo.Oku());
+    var kok = SiteGorunumu.KokAdres(r);
+    var yollar = new List<string> { "/" };
+    if (site.HizmetVar) yollar.Add("/web-cozumleri");
+    yollar.AddRange(site.Urunler.Select(u => "/urunler/" + u.Id));
+    var sb = new System.Text.StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
+    foreach (var y in yollar) sb.Append("  <url><loc>").Append(System.Security.SecurityElement.Escape(kok + y)).Append("</loc></url>\n");
+    sb.Append("</urlset>\n");
+    return Results.Text(sb.ToString(), "application/xml; charset=utf-8");
+});
 
 app.Run();
 

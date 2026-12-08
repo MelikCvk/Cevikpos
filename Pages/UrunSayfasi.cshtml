@@ -1,0 +1,144 @@
+@page "/urunler/{id}"
+@model UrunSayfasiModel
+@{
+    Layout = "_Site";
+    var site = Model.Site;
+    var u = Model.Urun;
+    var b = site.Ayarlar.Bolumler;
+    var markaDuz = site.MarkaDuz;
+    var kok = SiteGorunumu.KokAdres(HttpContext.Request);
+    ViewData["Yol"] = "/urunler/" + u.Id;
+    ViewData["Baslik"] = (string.IsNullOrWhiteSpace(u.Kisa) ? u.Ad : u.Ad + " – " + u.Kisa) + " | " + markaDuz;
+    ViewData["Aciklama"] = string.IsNullOrWhiteSpace(u.Aciklama) ? u.Ad + " · " + u.Kimin : u.Aciklama;
+    var ok = Ikonlar.Sabit(Ikonlar.OkYolu);
+    var wa = Ikonlar.Sabit(Ikonlar.WhatsappYolu);
+    var tik = Ikonlar.Sabit(Ikonlar.TikYolu);
+    var ozellikler = u.Ozellikler.Where(o => !string.IsNullOrWhiteSpace(o)).ToList();
+    var bilgi = Gorunum.BilgiAdresi(site.Ayarlar.Iletisim, u);
+    var digerleri = site.Urunler.Where(x => x.Id != u.Id).ToList();
+}
+@section Sema {
+    @SiteGorunumu.Sema(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BreadcrumbList",
+        ["itemListElement"] = new object[]
+        {
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = "Ana sayfa", ["item"] = kok + "/" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = b.UrunlerEtiket, ["item"] = kok + "/#urunler" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 3, ["name"] = u.Ad, ["item"] = kok + "/urunler/" + u.Id }
+        }
+    })
+    @SiteGorunumu.Sema(new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "SoftwareApplication",
+        ["name"] = u.Ad,
+        ["alternateName"] = string.IsNullOrWhiteSpace(u.Kisa) ? null : u.Kisa,
+        ["description"] = u.Aciklama,
+        ["applicationCategory"] = "BusinessApplication",
+        ["operatingSystem"] = "Web, Android, iOS, Windows",
+        ["url"] = u.CanliMi ? u.Adres : kok + "/urunler/" + u.Id,
+        ["image"] = Gorunum.GuvenliGorsel(u.LogoYolu) ? kok + u.LogoYolu : null,
+        ["featureList"] = ozellikler.Count > 0 ? ozellikler : null,
+        ["audience"] = string.IsNullOrWhiteSpace(u.Kimin) ? null : new Dictionary<string, string> { ["@type"] = "BusinessAudience", ["audienceType"] = u.Kimin },
+        ["publisher"] = new Dictionary<string, string> { ["@id"] = kok + "/#kurulus" }
+    })
+}
+
+<section class="giris sayfa-giris" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)">
+    <div class="giris-zemin" aria-hidden="true">
+        <span class="aurora aurora-1"></span><span class="aurora aurora-2"></span><span class="izgara"></span>
+    </div>
+    <div class="kap">
+        <nav class="yol-izi" aria-label="Konumunuz">
+            <a href="/">Ana sayfa</a><span aria-hidden="true">/</span><a href="/#urunler">@b.UrunlerEtiket</a><span aria-hidden="true">/</span><span aria-current="page">@u.Ad</span>
+        </nav>
+        <div class="urun-sayfa-ust">
+            @if (Gorunum.GuvenliGorsel(u.LogoYolu))
+            {
+                <span class="urun-ikon urun-ikon-logo urun-sayfa-ikon"><img src="@u.LogoYolu" alt="@u.Ad logosu" width="96" height="96"></span>
+            }
+            else
+            {
+                <span class="urun-ikon urun-sayfa-ikon">@Ikonlar.Svg(u.Ikon)</span>
+            }
+            @if (u.CanliMi)
+            {
+                <span class="durum durum-canli"><span class="durum-nokta"></span>Canlı</span>
+            }
+            else
+            {
+                <span class="durum"><span class="durum-nokta"></span>Yakında</span>
+            }
+        </div>
+        <h1>@u.Ad@if (!string.IsNullOrWhiteSpace(u.Kisa)) {<span class="urun-sayfa-kisa">@u.Kisa</span>}</h1>
+        @if (!string.IsNullOrWhiteSpace(u.Aciklama))
+        {
+            <p class="giris-alt">@u.Aciklama</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(u.Kimin))
+        {
+            <p class="urun-sayfa-kimin"><b>Kimler için:</b> @u.Kimin</p>
+        }
+        <div class="giris-dugmeler">
+            @if (u.CanliMi)
+            {
+                <a class="dugme dugme-renkli dugme-buyuk" href="@u.Adres" rel="noopener">@b.CanliDugme @ok</a>
+                @if (bilgi is not null)
+                {
+                    <a class="dugme dugme-cam dugme-buyuk" href="@bilgi" rel="noopener">@wa Bilgi alın</a>
+                }
+            }
+            else if (bilgi is not null)
+            {
+                <a class="dugme dugme-renkli dugme-buyuk" href="@bilgi" rel="noopener">@wa @b.YakindaDugmeAlt</a>
+            }
+        </div>
+    </div>
+</section>
+
+@if (ozellikler.Count > 0)
+{
+    <section class="bolum" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)">
+        <div class="kap">
+            <div class="baslik-blok">
+                <span class="ust-etiket"><b>01 /</b> Özellikler</span>
+                <h2>@u.Ad ile neler yapabilirsiniz?</h2>
+            </div>
+            <ul class="urun-sayfa-ozellikler">
+                @foreach (var o in ozellikler)
+                {
+                    <li class="isik" data-gorun><span class="tik">@tik</span>@o</li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+@if (digerleri.Count > 0)
+{
+    <section class="bolum">
+        <div class="kap">
+            <div class="baslik-blok">
+                <span class="ust-etiket"><b>02 /</b> Diğer ürünlerimiz</span>
+                <h2>İşinize yarayabilecek <span class="renkli">diğer uygulamalar</span></h2>
+            </div>
+            <ul class="diger-urunler">
+                @foreach (var d in digerleri)
+                {
+                    <li style="@Gorunum.RenkStili(d.Renk1, d.Renk2)" data-gorun>
+                        <a href="/urunler/@d.Id">
+                            <span class="urun-ikon">@Ikonlar.Svg(d.Ikon)</span>
+                            <span><b>@d.Ad</b><small>@d.Kisa</small></span>@ok
+                        </a>
+                    </li>
+                }
+            </ul>
+            @if (site.HizmetVar)
+            {
+                <p class="sayfa-not">Size özel bir yazılım ya da web sitesi mi gerekiyor? <a href="/web-cozumleri">@site.Ayarlar.Hizmetler.Etiket</a> sayfamıza göz atın.</p>
+            }
+        </div>
+    </section>
+}

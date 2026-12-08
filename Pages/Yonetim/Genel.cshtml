@@ -68,6 +68,12 @@
                 <p class="ipucu">Google sonuçlarında başlığın altında görünür. İdeali 120–160 karakter.</p>
             </div>
         </div>
+        <div class="alan">
+            <label asp-for="Form.GoogleDogrulama"></label>
+            <input asp-for="Form.GoogleDogrulama" maxlength="100" autocomplete="off" spellcheck="false" placeholder="ör. AbC123xYz...">
+            <p class="ipucu">Google Search Console → Mülk ekle → URL ön eki → <b>HTML etiketi</b> yöntemi. Verilen <code>&lt;meta name="google-site-verification" content="..."&gt;</code> satırındaki <b>content</b> kısmını buraya yapıştırın, kaydedin, sonra Search Console'da "Doğrula"ya basın. Site haritası adresi: <code>/sitemap.xml</code></p>
+            <span asp-validation-for="Form.GoogleDogrulama" class="hata"></span>
+        </div>
     </section>
 
     <div class="kaydet-cubugu"><button type="submit" class="d d-ana">Kaydet</button></div>

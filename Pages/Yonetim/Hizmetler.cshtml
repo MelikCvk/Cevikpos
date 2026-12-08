@@ -2,7 +2,7 @@
 @model CevikposWeb.Pages.Yonetim.HizmetlerModel
 @{
     ViewData["Title"] = "Web çözümleri";
-    ViewData["Aciklama"] = "Web sitesi kurulumu, özel yazılım, hosting gibi sunduğunuz hizmetler. Ana sayfada Ürünler bölümünün hemen altında görünür.";
+    ViewData["Aciklama"] = "Web sitesi kurulumu, özel yazılım, hosting gibi sunduğunuz hizmetler. Ana sayfada Ürünler bölümünün altında ve ayrıca /web-cozumleri sayfasında görünür.";
 }
 
 <form method="post" class="form">
@@ -82,6 +82,23 @@
                 <span data-ikon="@ik.Kod">@Ikonlar.Svg(ik.Kod)</span>
             }
         </template>
+    </section>
+
+    <section class="panel">
+        <h2>Sık sorulan sorular</h2>
+        <p class="panel-alt">/web-cozumleri sayfasında görünür; Google bu soruları arama sonuçlarında da gösterebilir. En fazla @HizmetlerModel.AzamiSoru soru. Sorusu veya cevabı boş olan madde görünmez.</p>
+        <div class="maddeler">
+            @for (var i = 0; i < Model.Form.Sorular.Count; i++)
+            {
+                var q = Model.Form.Sorular[i];
+                var bos = string.IsNullOrWhiteSpace(q.Baslik);
+                <fieldset class="madde@(bos ? " madde-bos" : "")">
+                    <legend>@(i + 1). soru@(bos ? " (boş)" : "")</legend>
+                    <input asp-for="Form.Sorular[i].Baslik" maxlength="120" placeholder="Soru" aria-label="@(i + 1). soru">
+                    <textarea asp-for="Form.Sorular[i].Cevap" rows="4" maxlength="500" placeholder="Cevap" aria-label="@(i + 1). sorunun cevabı"></textarea>
+                </fieldset>
+            }
+        </div>
     </section>
 
     <div class="kaydet-cubugu"><button type="submit" class="d d-ana">Kaydet</button></div>

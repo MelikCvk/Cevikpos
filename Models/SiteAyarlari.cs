@@ -25,10 +25,19 @@ public class GenelAyarlar
     public bool MarkaAdiGoster { get; set; } = true;
 
     [Display(Name = "Sekme başlığı (SEO)"), Required(ErrorMessage = "Sekme başlığı boş olamaz."), StringLength(90)]
-    public string SeoBaslik { get; set; } = "ÇevikPos · Yazılım stüdyosu ve işletme uygulamaları";
+    public string SeoBaslik { get; set; } = YeniSeoBaslik;
+
+    public const string EskiSeoBaslik = "ÇevikPos · Yazılım stüdyosu ve işletme uygulamaları";
+    public const string YeniSeoBaslik = "ÇevikPos | Web Sitesi Kurulumu, Özel Yazılım ve İşletme Uygulamaları";
+    public const string EskiSeoAciklama = "ÇevikPos; mağaza, restoran ve özel günler için kolay kullanılan uygulamalar geliştirir: İadeGo iade takibi, QR Menü, Online Davetiye ve ÇevikPOS satış yazılımı.";
+    public const string YeniSeoAciklama = "Kurumsal web sitesi, e-ticaret ve işletmenize özel web yazılımı kuruyoruz. İadeGo iade takibi, QR Menü ve Online Davetiye gibi hazır uygulamalarla işinizi hızlandırın.";
 
     [Display(Name = "Google açıklaması (SEO)"), StringLength(300)]
-    public string SeoAciklama { get; set; } = "ÇevikPos; mağaza, restoran ve özel günler için kolay kullanılan uygulamalar geliştirir: İadeGo iade takibi, QR Menü, Online Davetiye ve ÇevikPOS satış yazılımı.";
+    public string SeoAciklama { get; set; } = YeniSeoAciklama;
+
+    [Display(Name = "Google Search Console doğrulama kodu"), StringLength(100)]
+    [RegularExpression("^[A-Za-z0-9_-]*$", ErrorMessage = "Yalnızca kodun kendisini yapıştırın (content=\"...\" içindeki kısım).")]
+    public string GoogleDogrulama { get; set; } = "";
 
     [Display(Name = "Alt bilgi metni"), StringLength(240)]
     public string AltBilgiMetni { get; set; } = "İşletmeler ve özel günler için kolay kullanılan, bulut tabanlı uygulamalar.";
@@ -243,6 +252,23 @@ public class HizmetAyarlari
         new() { Ikon = "sunucu", Renk1 = "#34d399", Renk2 = "#047857", Baslik = "Alan adı, hosting ve e-posta", Metin = "Alan adı, sunucu, SSL ve kurumsal e-posta kurulumu bizden; siteniz güvenle yayında kalsın.", Etiketler = "SSL, Kurumsal e-posta, Yedekleme" },
         new() { Ikon = "kalkan", Renk1 = "#fbbf24", Renk2 = "#ea580c", Baslik = "Bakım ve destek", Metin = "Güncelleme, yedekleme, güvenlik ve içerik değişiklikleri bizde; siz işinize odaklanın.", Etiketler = "Düzenli yedek, Güvenlik, Hızlı destek" }
     ];
+
+    /// <summary>Web çözümleri sayfasındaki sık sorulan sorular (Google'da soru-cevap olarak da görünebilir).</summary>
+    public List<Soru> Sorular { get; set; } =
+    [
+        new() { Baslik = "Web sitesi kaç günde hazır olur?", Cevap = "İçerikler hazırsa kurumsal bir site genellikle 1–2 hafta içinde yayına alınır. Kapsamı ilk görüşmede netleştirip size kesin bir tarih veriyoruz." },
+        new() { Baslik = "Web sitesi fiyatları nasıl belirleniyor?", Cevap = "Sayfa sayısı, tasarım, yönetim paneli ve entegrasyon ihtiyacına göre size özel teklif hazırlıyoruz. İlk görüşme ve teklif ücretsizdir." },
+        new() { Baslik = "Siteyi sonradan kendim güncelleyebilir miyim?", Cevap = "Evet. Sitenize yönetim paneli ekliyoruz; metin, görsel ve ürünleri kod bilmeden kendiniz değiştirebilirsiniz." },
+        new() { Baslik = "Alan adı, hosting ve e-posta da sizden mi?", Cevap = "İsterseniz alan adı, hosting, SSL sertifikası ve kurumsal e-posta kurulumunu da biz yapıyoruz. Mevcut hizmetlerinizle çalışmaya devam etmek de mümkün." },
+        new() { Baslik = "Sitem Google'da çıkar mı?", Cevap = "Siteleri hızlı açılan, mobil uyumlu ve arama motorlarına uygun yapıda kuruyor, Google Search Console kaydını yapıyoruz. Sıralama zamanla içerik ve rekabete göre oluşur." },
+        new() { Baslik = "Yayından sonra destek veriyor musunuz?", Cevap = "Evet. Bakım hizmetiyle güncelleme, yedekleme, güvenlik ve içerik değişikliklerini biz üstleniyoruz; sorunuz olduğunda doğrudan geliştirici ekiple konuşursunuz." }
+    ];
+}
+
+public class Soru
+{
+    [StringLength(120)] public string Baslik { get; set; } = "";
+    [StringLength(500)] public string Cevap { get; set; } = "";
 }
 
 public class Hizmet

@@ -1,0 +1,208 @@
+@inject AyarDeposu Depo
+@{
+    // Herkese açık sayfaların ortak çerçevesi: SEO etiketleri, üst menü, alt bilgi.
+    var s = SiteGorunumu.Olustur(Depo.Oku());
+    var a = s.Ayarlar;
+    var g = a.Genel;
+    var b = a.Bolumler;
+    var h = a.Hizmetler;
+    var markaDuz = s.MarkaDuz;
+    var ozelLogo = Gorunum.GuvenliGorsel(g.LogoYolu);
+    var kok = SiteGorunumu.KokAdres(Context.Request);
+    var anaSayfa = ViewData["AnaSayfa"] is true;
+    var on = anaSayfa ? "" : "/";
+    var baslik = ViewData["Baslik"] as string ?? g.SeoBaslik;
+    var aciklama = ViewData["Aciklama"] as string ?? g.SeoAciklama;
+    var yol = ViewData["Yol"] as string ?? "/";
+    var kod = Ikonlar.Sabit("<path d=\"m8 8-4 4 4 4m8-8 4 4-4 4M13.5 5l-3 14\"/>");
+    var projeAdresi = s.Whatsapp ?? on + "#iletisim";
+    var ogGorsel = kok + "/img/og.png";
+
+    var kurulus = new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "Organization",
+        ["@id"] = kok + "/#kurulus",
+        ["name"] = markaDuz,
+        ["url"] = kok + "/",
+        ["logo"] = ozelLogo ? kok + g.LogoYolu : kok + "/img/logo.png",
+        ["image"] = ogGorsel,
+        ["description"] = g.SeoAciklama,
+        ["email"] = string.IsNullOrWhiteSpace(a.Iletisim.Eposta) ? null : a.Iletisim.Eposta,
+        ["telephone"] = Gorunum.UluslararasiNumara(a.Iletisim.Telefon) is { } tel ? "+" + tel : null,
+        ["address"] = string.IsNullOrWhiteSpace(a.Iletisim.Adres) ? null : new Dictionary<string, object> { ["@type"] = "PostalAddress", ["streetAddress"] = a.Iletisim.Adres, ["addressCountry"] = "TR" },
+        ["areaServed"] = "TR",
+        ["knowsAbout"] = s.Hizmetler.Select(x => x.Baslik).Concat(s.Teknolojiler).ToList()
+    };
+
+    void Marka(bool ust)
+    {
+        <a href="/" class="marka" aria-label="@markaDuz ana sayfa">
+            @if (ozelLogo)
+            {
+                <img class="marka-gorsel" src="@g.LogoYolu" alt="@(g.MarkaAdiGoster ? "" : markaDuz)" height="40">
+            }
+            else
+            {
+                <svg class="marka-isaret" viewBox="0 0 48 48" aria-hidden="true">
+                    @if (ust)
+                    {
+                        <defs>
+                            <linearGradient id="markaRenk" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#6366f1" />
+                                <stop offset=".55" stop-color="#d946ef" />
+                                <stop offset="1" stop-color="#f97316" />
+                            </linearGradient>
+                        </defs>
+                    }
+                    <rect width="48" height="48" rx="13" fill="url(#markaRenk)" />
+                    <path d="M15 14.5 24.5 24 15 33.5M25 14.5 34.5 24 25 33.5" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            }
+            @if (g.MarkaAdiGoster || !ozelLogo)
+            {
+                <span class="marka-ad">@Gorunum.Vurgula(g.MarkaAdi)</span>
+            }
+        </a>
+    }
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>@baslik</title>
+    <meta name="description" content="@aciklama">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    @if (!string.IsNullOrWhiteSpace(g.GoogleDogrulama))
+    {
+        <meta name="google-site-verification" content="@g.GoogleDogrulama">
+    }
+    <meta name="theme-color" content="#060818">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="@(kok + yol)">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:site_name" content="@markaDuz">
+    <meta property="og:title" content="@baslik">
+    <meta property="og:description" content="@aciklama">
+    <meta property="og:url" content="@(kok + yol)">
+    <meta property="og:image" content="@ogGorsel">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    @if (ozelLogo)
+    {
+        <link rel="icon" href="@g.LogoYolu">
+        <link rel="apple-touch-icon" href="@g.LogoYolu">
+    }
+    else
+    {
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/img/logo.png">
+    }
+    <link rel="stylesheet" href="~/assets/style.css" asp-append-version="true">
+    <script>document.documentElement.classList.add('js');</script>
+    @SiteGorunumu.Sema(kurulus)
+    @await RenderSectionAsync("Sema", required: false)
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<div class="ilerleme" aria-hidden="true"></div>
+
+<header class="ust" id="ust">
+    <div class="kap ust-ic">
+        @{ Marka(true); }
+
+        <nav class="menu" id="menu" aria-label="Ana menü">
+            <a href="@(on)#urunler">@b.UrunlerEtiket</a>
+            @if (s.HizmetVar)
+            {
+                <a href="/web-cozumleri" aria-current="@(yol == "/web-cozumleri" ? "page" : null)">@h.Etiket</a>
+            }
+            @if (s.Adimlar.Count > 0)
+            {
+                <a href="@(on)#surec">@b.SurecEtiket</a>
+            }
+            @if (b.NedenMaddeleri.Any(m => !string.IsNullOrWhiteSpace(m.Baslik)))
+            {
+                <a href="@(on)#neden">@b.NedenEtiket</a>
+            }
+            <a href="@(on)#iletisim">@b.IletisimEtiket</a>
+            <a class="dugme dugme-renkli menu-cta" href="@projeAdresi" rel="@(s.Whatsapp is null ? null : "noopener")">@kod Proje başlat</a>
+        </nav>
+
+        <div class="ust-sag">
+            <a class="dugme dugme-cam ust-cta" href="@projeAdresi" rel="@(s.Whatsapp is null ? null : "noopener")">@kod Proje başlat</a>
+            <button class="menu-dugme" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main id="icerik">
+    @RenderBody()
+</main>
+
+<footer class="alt">
+    <div class="kap alt-ic" style="--alt-sutun:@(1 + (s.HizmetVar ? 1 : 0) + (s.Kanallar.Count > 0 ? 1 : 0))">
+        <div class="alt-marka">
+            @{ Marka(false); }
+            @if (!string.IsNullOrWhiteSpace(g.AltBilgiMetni))
+            {
+                <p>@g.AltBilgiMetni</p>
+            }
+        </div>
+        <div>
+            <h3>@b.UrunlerEtiket</h3>
+            <ul class="alt-liste">
+                @foreach (var u in s.Urunler)
+                {
+                    <li>
+                        <a href="/urunler/@u.Id">
+                            @u.Ad
+                            @if (!u.CanliMi)
+                            {
+                                <small>yakında</small>
+                            }
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+        @if (s.HizmetVar)
+        {
+            <div>
+                <h3>@h.Etiket</h3>
+                <ul class="alt-liste">
+                    @foreach (var hz in s.Hizmetler.Take(6))
+                    {
+                        <li><a href="/web-cozumleri#@Gorunum.KisaKod(hz.Baslik)">@hz.Baslik</a></li>
+                    }
+                </ul>
+            </div>
+        }
+        @if (s.Kanallar.Count > 0)
+        {
+            <div>
+                <h3>@b.IletisimEtiket</h3>
+                <ul class="alt-liste">
+                    @foreach (var k in s.Kanallar)
+                    {
+                        <li><a href="@k.Adres" rel="@(k.DisLink ? "noopener" : null)">@k.KisaYazi</a></li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+    <div class="kap alt-telif">
+        <span>© @Gorunum.TurkiyeSaati().Year @markaDuz. Tüm hakları saklıdır.</span>
+        <span class="alt-durum"><span class="durum-nokta"></span>@s.CanliSayisi ürün yayında</span>
+        <a href="#ust">Başa dön ↑</a>
+    </div>
+</footer>
+
+<script src="~/assets/site.js" asp-append-version="true"></script>
+</body>
+</html>

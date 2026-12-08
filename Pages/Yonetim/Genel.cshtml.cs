@@ -39,6 +39,7 @@ public class GenelModel(AyarDeposu depo, GorselYukleyici yukleyici) : PageModel
             g.MarkaAdiGoster = Form.MarkaAdiGoster;
             g.SeoBaslik = Form.SeoBaslik.Trim();
             g.SeoAciklama = Form.SeoAciklama.Trim();
+            g.GoogleDogrulama = Form.GoogleDogrulama.Trim();
             g.AltBilgiMetni = Form.AltBilgiMetni.Trim();
             if (yeniLogo is not null || LogoKaldir) g.LogoYolu = yeniLogo ?? "";
         });
