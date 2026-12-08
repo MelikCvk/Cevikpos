@@ -124,7 +124,7 @@ jobs:
         run: |
           # Ziyaretçi ve Google sunucu IP'sini değil alan adını kullanır: DNS doğru mu, site dışarıdan açılıyor mu
           echo "DNS: $(getent hosts $SITE_HOST | awk '{print $1}' | tr '\n' ' ')  (sunucu: $FTP_SERVER)"
-          for u in "https://$SITE_HOST/" "https://www.$SITE_HOST/" "http://$SITE_HOST/" "https://$SITE_HOST/robots.txt" "https://$SITE_HOST/sitemap.xml"; do
+          for u in "https://$SITE_HOST/google4493f2bc0477e172.html" "https://$SITE_HOST/" "https://www.$SITE_HOST/" "http://$SITE_HOST/" "https://$SITE_HOST/robots.txt" "https://$SITE_HOST/sitemap.xml"; do
             echo "$u → $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$u" || echo hata)"
           done
           curl -s --max-time 30 "https://$SITE_HOST/" | grep -o '<meta name="robots"[^>]*>\|<link rel="canonical"[^>]*>' || true
