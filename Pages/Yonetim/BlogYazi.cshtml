@@ -1,0 +1,58 @@
+@page "{kod?}"
+@model CevikposWeb.Pages.Yonetim.BlogYaziModel
+@{
+    ViewData["Title"] = Model.Yeni ? "Yeni yazı" : Model.Form.Baslik;
+    ViewData["Aciklama"] = "Başlık ve özet Google'da görünür; aranan kelimeyi başlıkta geçirmeye çalışın.";
+}
+
+<form method="post" class="form">
+    <div asp-validation-summary="ModelOnly" class="uyari uyari-hata"></div>
+    <section class="panel">
+        <h2>Yazı</h2>
+        <div class="alan">
+            <label asp-for="Form.Baslik"></label>
+            <input asp-for="Form.Baslik" maxlength="110" required>
+            <p class="ipucu">Örnek: “Web Sitesi Yaptırırken Dikkat Edilmesi Gereken 10 Şey”. 60 karakteri geçmezse Google'da kesilmeden görünür.</p>
+            <span asp-validation-for="Form.Baslik" class="hata"></span>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.Ozet"></label>
+            <textarea asp-for="Form.Ozet" rows="2" maxlength="170" required></textarea>
+            <p class="ipucu">Arama sonucunda başlığın altında görünen 1–2 cümle (en fazla 170 karakter).</p>
+            <span asp-validation-for="Form.Ozet" class="hata"></span>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.Icerik"></label>
+            <textarea asp-for="Form.Icerik" rows="22" maxlength="20000" required style="font-family:var(--mono, monospace);font-size:14px;line-height:1.6"></textarea>
+            <p class="ipucu">
+                Paragrafları boş satırla ayırın. Ara başlık: satır başına <code>## </code> ·
+                Madde: <code>- </code> · Kalın: <code>**metin**</code> ·
+                Bağlantı: <code>[QR Menü](/urunler/qrmenu)</code>
+            </p>
+            <span asp-validation-for="Form.Icerik" class="hata"></span>
+        </div>
+    </section>
+    <section class="panel">
+        <h2>Yayın</h2>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.Kod"></label>
+                <input asp-for="Form.Kod" maxlength="80" spellcheck="false" placeholder="otomatik">
+                <p class="ipucu">cevikpos.com/blog/<b>bu-kisim</b>. Boş bırakırsanız başlıktan üretilir. Yayındaki yazının adresini değiştirmeyin; Google'daki bağlantısı kırılır.</p>
+                <span asp-validation-for="Form.Kod" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.Tarih"></label>
+                <input asp-for="Form.Tarih" type="date">
+            </div>
+        </div>
+        <label class="secim"><input type="checkbox" asp-for="Form.Gorunur"> Sitede göster</label>
+    </section>
+    <div class="kaydet-cubugu">
+        @if (!Model.Yeni && Model.Form.Gorunur)
+        {
+            <a href="/blog/@Model.Form.Kod" target="_blank" rel="noopener" class="d d-ikincil">Yazıyı görüntüle</a>
+        }
+        <button type="submit" class="d d-ana">Kaydet</button>
+    </div>
+</form>

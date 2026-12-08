@@ -1,0 +1,72 @@
+@page "/blog"
+@model BlogModel
+@{
+    Layout = "_Site";
+    var site = Model.Site;
+    var bl = site.Ayarlar.Blog;
+    var kok = SiteGorunumu.KokAdres(HttpContext.Request);
+    ViewData["Yol"] = "/blog";
+    ViewData["Baslik"] = Gorunum.Duz(bl.Baslik) + " | " + bl.Etiket + " | " + site.MarkaDuz;
+    ViewData["Aciklama"] = string.IsNullOrWhiteSpace(bl.Alt) ? string.Join(", ", site.Yazilar.Take(3).Select(y => y.Baslik)) : bl.Alt;
+    var ok = Ikonlar.Sabit(Ikonlar.OkYolu);
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+@section Sema {
+    @SiteGorunumu.Sema(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BreadcrumbList",
+        ["itemListElement"] = new object[]
+        {
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = "Ana sayfa", ["item"] = kok + "/" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = bl.Etiket, ["item"] = kok + "/blog" }
+        }
+    })
+    @SiteGorunumu.Sema(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "Blog",
+        ["name"] = Gorunum.Duz(bl.Baslik),
+        ["url"] = kok + "/blog",
+        ["publisher"] = new Dictionary<string, string> { ["@id"] = kok + "/#kurulus" },
+        ["blogPost"] = site.Yazilar.Select(y => new Dictionary<string, object>
+        {
+            ["@type"] = "BlogPosting",
+            ["headline"] = y.Baslik,
+            ["url"] = kok + "/blog/" + y.Kod,
+            ["datePublished"] = y.Tarih.ToString("yyyy-MM-dd")
+        }).ToList()
+    })
+}
+
+<section class="giris sayfa-giris">
+    <div class="giris-zemin" aria-hidden="true">
+        <span class="aurora aurora-1"></span><span class="aurora aurora-2"></span><span class="izgara"></span>
+    </div>
+    <div class="kap">
+        <nav class="yol-izi" aria-label="Konumunuz">
+            <a href="/">Ana sayfa</a><span aria-hidden="true">/</span><span aria-current="page">@bl.Etiket</span>
+        </nav>
+        <h1>@Gorunum.Vurgula(bl.Baslik)</h1>
+        @if (!string.IsNullOrWhiteSpace(bl.Alt))
+        {
+            <p class="giris-alt">@bl.Alt</p>
+        }
+    </div>
+</section>
+
+<section class="bolum">
+    <div class="kap">
+        <ul class="blog-liste">
+            @foreach (var y in site.Yazilar)
+            {
+                <li class="blog-kart isik" data-gorun>
+                    <span class="blog-ust"><time datetime="@y.Tarih.ToString("yyyy-MM-dd")">@y.Tarih.ToString("d MMMM yyyy", tr)</time> · @y.OkumaDakikasi() dk okuma</span>
+                    <h2><a href="/blog/@y.Kod">@y.Baslik</a></h2>
+                    <p>@y.Ozet</p>
+                    <span class="blog-devam" aria-hidden="true">Devamını oku @ok</span>
+                </li>
+            }
+        </ul>
+    </div>
+</section>

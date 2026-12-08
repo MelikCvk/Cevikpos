@@ -1,0 +1,104 @@
+@page "/blog/{kod}"
+@model BlogYazisiModel
+@{
+    Layout = "_Site";
+    var site = Model.Site;
+    var y = Model.Yazi;
+    var bl = site.Ayarlar.Blog;
+    var h = site.Ayarlar.Hizmetler;
+    var kok = SiteGorunumu.KokAdres(HttpContext.Request);
+    var adres = kok + "/blog/" + y.Kod;
+    ViewData["Yol"] = "/blog/" + y.Kod;
+    ViewData["Baslik"] = y.Baslik + " | " + site.MarkaDuz;
+    ViewData["Aciklama"] = y.Ozet;
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var basliklar = BlogMetni.Basliklar(y.Icerik);
+    var digerleri = site.Yazilar.Where(x => x.Kod != y.Kod).Take(3).ToList();
+    var teklifDis = site.HizmetTeklifAdresi.StartsWith("http");
+    var wa = Ikonlar.Sabit(Ikonlar.WhatsappYolu);
+    var kod = Ikonlar.Sabit("<path d=\"m8 8-4 4 4 4m8-8 4 4-4 4M13.5 5l-3 14\"/>");
+}
+@section Sema {
+    @SiteGorunumu.Sema(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BreadcrumbList",
+        ["itemListElement"] = new object[]
+        {
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = "Ana sayfa", ["item"] = kok + "/" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = bl.Etiket, ["item"] = kok + "/blog" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 3, ["name"] = y.Baslik, ["item"] = adres }
+        }
+    })
+    @SiteGorunumu.Sema(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BlogPosting",
+        ["headline"] = y.Baslik,
+        ["description"] = y.Ozet,
+        ["url"] = adres,
+        ["mainEntityOfPage"] = adres,
+        ["datePublished"] = y.Tarih.ToString("yyyy-MM-dd"),
+        ["dateModified"] = y.Tarih.ToString("yyyy-MM-dd"),
+        ["inLanguage"] = "tr",
+        ["image"] = kok + "/img/og.png",
+        ["author"] = new Dictionary<string, string> { ["@id"] = kok + "/#kurulus" },
+        ["publisher"] = new Dictionary<string, string> { ["@id"] = kok + "/#kurulus" }
+    })
+}
+
+<section class="giris sayfa-giris yazi-giris">
+    <div class="giris-zemin" aria-hidden="true">
+        <span class="aurora aurora-1"></span><span class="aurora aurora-2"></span><span class="izgara"></span>
+    </div>
+    <div class="kap">
+        <nav class="yol-izi" aria-label="Konumunuz">
+            <a href="/">Ana sayfa</a><span aria-hidden="true">/</span><a href="/blog">@bl.Etiket</a>
+        </nav>
+        <h1>@y.Baslik</h1>
+        <p class="blog-ust"><time datetime="@y.Tarih.ToString("yyyy-MM-dd")">@y.Tarih.ToString("d MMMM yyyy", tr)</time> · @y.OkumaDakikasi() dk okuma</p>
+    </div>
+</section>
+
+<section class="bolum yazi-bolum">
+    <div class="kap yazi-duzen">
+        @if (basliklar.Count >= 3)
+        {
+            <nav class="yazi-icindekiler" aria-label="İçindekiler">
+                <b>İçindekiler</b>
+                <ol>
+                    @foreach (var b in basliklar)
+                    {
+                        <li><a href="#@b.Kod">@b.Baslik</a></li>
+                    }
+                </ol>
+            </nav>
+        }
+        <article class="yazi-govde">
+            @BlogMetni.Html(y.Icerik)
+        </article>
+    </div>
+</section>
+
+<section class="bolum">
+    <div class="kap">
+        <div class="hizmet-cta" data-gorun>
+            <p>@h.DugmeAlt</p>
+            <a class="dugme dugme-renkli dugme-buyuk" href="@site.HizmetTeklifAdresi" rel="@(teklifDis ? "noopener" : null)">@(teklifDis ? wa : kod) @h.Dugme</a>
+        </div>
+        @if (digerleri.Count > 0)
+        {
+            <h2 class="diger-baslik">Diğer yazılar</h2>
+            <ul class="blog-liste">
+                @foreach (var d in digerleri)
+                {
+                    <li class="blog-kart isik">
+                        <span class="blog-ust">@d.OkumaDakikasi() dk okuma</span>
+                        <h3><a href="/blog/@d.Kod">@d.Baslik</a></h3>
+                        <p>@d.Ozet</p>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>

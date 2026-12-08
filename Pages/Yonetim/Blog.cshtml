@@ -1,0 +1,74 @@
+@page
+@model CevikposWeb.Pages.Yonetim.BlogModel
+@{
+    ViewData["Title"] = "Blog";
+    ViewData["Aciklama"] = "Rehber yazıları /blog adresinde yayınlanır ve Google'a site haritasıyla bildirilir. Düzenli yazı, aramalardan gelen ziyaretçiyi artırır.";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="arac-cubugu">
+    <a asp-page="/Yonetim/BlogYazi" class="d d-ana">+ Yeni yazı</a>
+    <a href="/blog" target="_blank" rel="noopener" class="d d-ikincil">Blogu görüntüle</a>
+</div>
+
+@if (Model.Hata is not null)
+{
+    <div class="uyari uyari-hata" role="alert">@Model.Hata</div>
+}
+
+<section class="panel">
+    <h2>Yazılar</h2>
+    @if (Model.Yazilar.Count == 0)
+    {
+        <p class="bos">Henüz yazı yok. “Yeni yazı” ile başlayın.</p>
+    }
+    <ul class="urun-listesi">
+        @foreach (var y in Model.Yazilar)
+        {
+            <li class="urun-satir@(y.Gorunur ? "" : " gizli")">
+                <div class="urun-bilgi">
+                    <b>@y.Baslik</b>
+                    <span class="urun-etiketler">
+                        @if (!y.Gorunur)
+                        {
+                            <span class="etiket etiket-gizli">Gizli</span>
+                        }
+                        <small>@y.Tarih.ToString("d MMMM yyyy", tr) · /blog/@y.Kod</small>
+                    </span>
+                </div>
+                <div class="urun-islemler">
+                    <form method="post" asp-page-handler="Gorunurluk" asp-route-kod="@y.Kod">
+                        <button class="d d-ikincil d-kucuk" type="submit">@(y.Gorunur ? "Gizle" : "Yayınla")</button>
+                    </form>
+                    <a asp-page="/Yonetim/BlogYazi" asp-route-kod="@y.Kod" class="d d-ana d-kucuk">Düzenle</a>
+                    <form method="post" asp-page-handler="Sil" asp-route-kod="@y.Kod" data-onay="“@y.Baslik” silinsin mi? (Yedekler sayfasından geri alınabilir.)">
+                        <button class="d d-tehlike d-kucuk" type="submit">Sil</button>
+                    </form>
+                </div>
+            </li>
+        }
+    </ul>
+</section>
+
+<form method="post" class="form">
+    <section class="panel">
+        <h2>Blog sayfası</h2>
+        <label class="secim"><input type="checkbox" asp-for="Gorunur"> Blogu sitede göster (menü, alt bilgi ve /blog sayfası)</label>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Etiket">Menü adı</label>
+                <input asp-for="Etiket" maxlength="30" required>
+            </div>
+            <div class="alan">
+                <label asp-for="Baslik">Sayfa başlığı</label>
+                <input asp-for="Baslik" maxlength="120" required>
+                <p class="ipucu">Yıldız içindeki kısım renkli yazılır: <code>Rehber ve *ipuçları*</code></p>
+            </div>
+        </div>
+        <div class="alan">
+            <label asp-for="Alt">Açıklama</label>
+            <textarea asp-for="Alt" rows="2" maxlength="300"></textarea>
+        </div>
+    </section>
+    <div class="kaydet-cubugu"><button type="submit" class="d d-ana">Kaydet</button></div>
+</form>

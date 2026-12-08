@@ -125,6 +125,10 @@
                     if (s.HizmetVar) { <a href="/web-cozumleri" aria-current="@(yol == "/web-cozumleri" ? "page" : null)">@h.Etiket</a> }
                     continue;
                 }
+                if (satir.Kod == "iletisim" && s.BlogVar)
+                {
+                    <a href="/blog" aria-current="@(yol.StartsWith("/blog") ? "page" : null)">@s.Ayarlar.Blog.Etiket</a>
+                }
                 if (!satir.Gorunur) { continue; }
                 switch (satir.Kod)
                 {
@@ -157,7 +161,7 @@
 </main>
 
 <footer class="alt">
-    <div class="kap alt-ic" style="--alt-sutun:@(1 + (s.HizmetVar ? 1 : 0) + (s.Kanallar.Count > 0 ? 1 : 0))">
+    <div class="kap alt-ic" style="--alt-sutun:@(1 + (s.HizmetVar ? 1 : 0) + (s.BlogVar ? 1 : 0) + (s.Kanallar.Count > 0 ? 1 : 0))">
         <div class="alt-marka">
             @{ Marka(false); }
             @if (!string.IsNullOrWhiteSpace(g.AltBilgiMetni))
@@ -190,6 +194,18 @@
                     @foreach (var hz in s.Hizmetler.Take(6))
                     {
                         <li><a href="/web-cozumleri#@Gorunum.KisaKod(hz.Baslik)">@hz.Baslik</a></li>
+                    }
+                </ul>
+            </div>
+        }
+        @if (s.BlogVar)
+        {
+            <div>
+                <h3><a href="/blog">@s.Ayarlar.Blog.Etiket</a></h3>
+                <ul class="alt-liste">
+                    @foreach (var y in s.Yazilar.Take(5))
+                    {
+                        <li><a href="/blog/@y.Kod">@y.Baslik</a></li>
                     }
                 </ul>
             </div>

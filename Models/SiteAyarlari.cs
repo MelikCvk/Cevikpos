@@ -10,6 +10,7 @@ public class SiteAyarlari
     public List<Urun> Urunler { get; set; } = Urun.Varsayilanlar();
     public BolumAyarlari Bolumler { get; set; } = new();
     public HizmetAyarlari Hizmetler { get; set; } = new();
+    public BlogAyarlari Blog { get; set; } = new();
     public IletisimAyarlari Iletisim { get; set; } = new();
     /// <summary>Ana sayfa bölümlerinin sırası, görünürlüğü ve yönetimden eklenen özel bölümler.</summary>
     public DuzenAyarlari Duzen { get; set; } = new();
@@ -325,4 +326,47 @@ public class IletisimAyarlari
 
     [Display(Name = "Adres"), StringLength(200)]
     public string Adres { get; set; } = "";
+}
+
+public class BlogAyarlari
+{
+    [Display(Name = "Blogu sitede göster")]
+    public bool Gorunur { get; set; } = true;
+
+    [Display(Name = "Menü adı"), Required(ErrorMessage = "Boş olamaz."), StringLength(30)]
+    public string Etiket { get; set; } = "Blog";
+
+    [Display(Name = "Sayfa başlığı"), Required(ErrorMessage = "Boş olamaz."), StringLength(120)]
+    public string Baslik { get; set; } = "Rehber ve *ipuçları*";
+
+    [Display(Name = "Açıklama"), StringLength(300)]
+    public string Alt { get; set; } = "Web sitesi, işletme yazılımları ve dijitalleşme üzerine sade, işinize yarayacak yazılar.";
+
+    public List<BlogYazisi> Yazilar { get; set; } = BlogYazisi.Varsayilanlar();
+}
+
+public class BlogYazisi
+{
+    [Display(Name = "Adres (kısa kod)"), StringLength(80)]
+    public string Kod { get; set; } = "";
+
+    [Display(Name = "Başlık"), Required(ErrorMessage = "Başlık boş olamaz."), StringLength(110)]
+    public string Baslik { get; set; } = "";
+
+    [Display(Name = "Özet (Google açıklaması)"), Required(ErrorMessage = "Özet boş olamaz."), StringLength(170)]
+    public string Ozet { get; set; } = "";
+
+    [Display(Name = "Yazı"), Required(ErrorMessage = "Yazı boş olamaz."), StringLength(20000)]
+    public string Icerik { get; set; } = "";
+
+    [Display(Name = "Yayın tarihi")]
+    public DateOnly Tarih { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
+
+    [Display(Name = "Sitede göster")]
+    public bool Gorunur { get; set; } = true;
+
+    /// <summary>Okuma süresi (dakika); dakikada ~200 kelime.</summary>
+    public int OkumaDakikasi() => Math.Max(1, (int)Math.Round(Icerik.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length / 200.0));
+
+    public static List<BlogYazisi> Varsayilanlar() => BlogVarsayilanlari.Yazilar();
 }

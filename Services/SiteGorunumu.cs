@@ -17,10 +17,13 @@ public sealed class SiteGorunumu
     public required IReadOnlyList<Kanal> Kanallar { get; init; }
     public required IReadOnlyList<string> Teknolojiler { get; init; }
     public required IReadOnlyList<SurecAdimi> Adimlar { get; init; }
+    /// <summary>Sitede görünen blog yazıları, yeniden eskiye.</summary>
+    public required IReadOnlyList<BlogYazisi> Yazilar { get; init; }
 
     public int CanliSayisi => Urunler.Count(u => u.CanliMi);
     public string MarkaDuz => Gorunum.Duz(Ayarlar.Genel.MarkaAdi);
     public bool HizmetVar => Hizmetler.Count > 0;
+    public bool BlogVar => Yazilar.Count > 0;
 
     public static SiteGorunumu Olustur(SiteAyarlari a)
     {
@@ -49,7 +52,10 @@ public sealed class SiteGorunumu
             HizmetTeklifAdresi = Gorunum.WhatsappAdresi(il, string.IsNullOrWhiteSpace(h.WhatsappMesaji) ? il.WhatsappMesaji : h.WhatsappMesaji) ?? "/#iletisim",
             Kanallar = kanallar,
             Teknolojiler = a.Bolumler.Teknolojiler.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(30).ToList(),
-            Adimlar = a.Bolumler.SurecAdimlari.Where(s => !string.IsNullOrWhiteSpace(s.Baslik)).Take(6).ToList()
+            Adimlar = a.Bolumler.SurecAdimlari.Where(s => !string.IsNullOrWhiteSpace(s.Baslik)).Take(6).ToList(),
+            Yazilar = a.Blog.Gorunur
+                ? a.Blog.Yazilar.Where(y => y.Gorunur && !string.IsNullOrWhiteSpace(y.Kod)).OrderByDescending(y => y.Tarih).ToList()
+                : []
         };
     }
 
