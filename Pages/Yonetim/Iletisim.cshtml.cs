@@ -27,7 +27,10 @@ public class IletisimModel(AyarDeposu depo) : PageModel
             WhatsappMesaji = Form.WhatsappMesaji.Trim(),
             Telefon = Form.Telefon.Trim(),
             Eposta = Form.Eposta.Trim(),
-            Adres = Form.Adres.Trim()
+            Adres = Form.Adres.Trim(),
+            VeriSorumlusu = Form.VeriSorumlusu.Trim(),
+            KvkkEposta = Form.KvkkEposta.Trim(),
+            KvkkAdres = Form.KvkkAdres.Trim()
         });
         Bilgi = "İletişim bilgileri kaydedildi.";
         return RedirectToPage();

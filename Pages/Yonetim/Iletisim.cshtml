@@ -52,5 +52,29 @@
         </div>
     </section>
 
+    <section class="panel">
+        <h2>Yasal bilgiler (KVKK)</h2>
+        <p class="ipucu"><a href="/kvkk" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a> ve <a href="/gizlilik" target="_blank" rel="noopener">Gizlilik ve Çerez Politikası</a> sayfalarında görünür. Şirketiniz yoksa veri sorumlusu olarak kendi adınızı soyadınızı yazın.</p>
+        @if (string.IsNullOrWhiteSpace(Model.Form.VeriSorumlusu))
+        {
+            <div class="uyari uyari-hata">Veri sorumlusu boş: KVKK metninde şimdilik marka adı görünüyor. Yasal olarak ad soyad (ya da şirket unvanı) yazılmalı.</div>
+        }
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.VeriSorumlusu"></label>
+                <input asp-for="Form.VeriSorumlusu" maxlength="120" placeholder="Ad Soyad ya da şirket unvanı">
+            </div>
+            <div class="alan">
+                <label asp-for="Form.KvkkEposta"></label>
+                <input asp-for="Form.KvkkEposta" type="email" maxlength="120" placeholder="Boşsa yukarıdaki e-posta">
+                <span asp-validation-for="Form.KvkkEposta" class="hata"></span>
+            </div>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.KvkkAdres"></label>
+            <textarea asp-for="Form.KvkkAdres" rows="2" maxlength="250" placeholder="Boşsa yukarıdaki adres"></textarea>
+        </div>
+    </section>
+
     <div class="kaydet-cubugu"><button type="submit" class="d d-ana">Kaydet</button></div>
 </form>

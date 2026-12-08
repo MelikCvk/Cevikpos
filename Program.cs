@@ -160,6 +160,7 @@ app.MapGet("/sitemap.xml", (HttpRequest r, AyarDeposu depo) =>
         yollar.Add("/blog");
         yollar.AddRange(site.Yazilar.Select(y => "/blog/" + y.Kod));
     }
+    yollar.AddRange(["/kvkk", "/gizlilik"]);
     var sb = new System.Text.StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
     foreach (var y in yollar) sb.Append("  <url><loc>").Append(System.Security.SecurityElement.Escape(kok + y)).Append("</loc></url>\n");
     sb.Append("</urlset>\n");

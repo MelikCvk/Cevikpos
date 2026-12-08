@@ -326,6 +326,17 @@ public class IletisimAyarlari
 
     [Display(Name = "Adres"), StringLength(200)]
     public string Adres { get; set; } = "";
+
+    /// <summary>KVKK metinlerindeki veri sorumlusu (şirket yoksa işletme sahibinin adı soyadı).</summary>
+    [Display(Name = "Veri sorumlusu"), StringLength(120)]
+    public string VeriSorumlusu { get; set; } = "";
+
+    [Display(Name = "KVKK başvuru e-postası"), StringLength(120)]
+    [RegularExpression(@"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "Geçerli bir e-posta adresi yazın.")]
+    public string KvkkEposta { get; set; } = "";
+
+    [Display(Name = "Yazılı başvuru adresi"), StringLength(250)]
+    public string KvkkAdres { get; set; } = "";
 }
 
 public class BlogAyarlari

@@ -1,0 +1,58 @@
+@page "/gizlilik"
+@model GizlilikModel
+@{
+    Layout = "_Site";
+    var site = Model.Site;
+    var kok = SiteGorunumu.KokAdres(HttpContext.Request);
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var metin = YasalMetin.Gizlilik(site);
+    var basliklar = BlogMetni.Basliklar(metin);
+    ViewData["Yol"] = "/gizlilik";
+    ViewData["Baslik"] = "Gizlilik ve Çerez Politikası | " + site.MarkaDuz;
+    ViewData["Aciklama"] = "cevikpos.com'da hangi çerezlerin kullanıldığını ve gizliliğinizi nasıl koruduğumuzu açıklıyoruz.";
+}
+@section Sema {
+    @SiteGorunumu.Sema(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BreadcrumbList",
+        ["itemListElement"] = new object[]
+        {
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = "Ana sayfa", ["item"] = kok + "/" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = "Gizlilik ve Çerez Politikası", ["item"] = kok + "/gizlilik" }
+        }
+    })
+}
+
+<section class="giris sayfa-giris yazi-giris">
+    <div class="giris-zemin" aria-hidden="true">
+        <span class="aurora aurora-1"></span><span class="aurora aurora-2"></span><span class="izgara"></span>
+    </div>
+    <div class="kap">
+        <nav class="yol-izi" aria-label="Konumunuz">
+            <a href="/">Ana sayfa</a><span aria-hidden="true">/</span><span aria-current="page">Gizlilik ve Çerez Politikası</span>
+        </nav>
+        <h1>Gizlilik ve Çerez Politikası</h1>
+        <p class="blog-ust">Son güncelleme: <time datetime="@YasalMetin.Guncelleme.ToString("yyyy-MM-dd")">@YasalMetin.Guncelleme.ToString("d MMMM yyyy", tr)</time></p>
+    </div>
+</section>
+
+<section class="bolum yazi-bolum">
+    <div class="kap yazi-duzen">
+        @if (basliklar.Count >= 3)
+        {
+            <nav class="yazi-icindekiler" aria-label="İçindekiler">
+                <b>İçindekiler</b>
+                <ol>
+                    @foreach (var b in basliklar)
+                    {
+                        <li><a href="#@b.Kod">@b.Baslik</a></li>
+                    }
+                </ol>
+            </nav>
+        }
+        <article class="yazi-govde">
+            @BlogMetni.Html(metin)
+        </article>
+    </div>
+</section>

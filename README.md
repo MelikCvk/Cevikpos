@@ -48,3 +48,7 @@ Yayın paketinde `App_Data` bulunmaz; normal yükleme onu bozmaz.
 - Şifre değişince diğer cihazlardaki oturumlar kapanır.
 - Görsel olarak yalnızca PNG/JPG/WebP kabul edilir (dosya içeriğinden kontrol edilir, en fazla 2 MB); SVG kabul edilmez.
 - Panel sayfaları arama motorlarına kapalıdır (`noindex`) ve önbelleğe alınmaz.
+
+## KVKK ve gizlilik
+- `/kvkk` (KVKK Aydınlatma Metni) ve `/gizlilik` (Gizlilik ve Çerez Politikası): alt bilgide ve site haritasında. Metinler `Services/YasalMetin.cs` içinde.
+- Veri sorumlusu, KVKK e-postası ve yazılı başvuru adresi panelde **İletişim → Yasal bilgiler**'den girilir (boşsa marka adı ve iletişim bilgileri kullanılır).
