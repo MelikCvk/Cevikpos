@@ -142,6 +142,12 @@ app.MapRazorPages();
 app.MapGet("/robots.txt", (HttpRequest r) => Results.Text(
     $"User-agent: *\nAllow: /\nDisallow: /yonetim\n\nSitemap: {SiteGorunumu.KokAdres(r)}/sitemap.xml\n",
     "text/plain; charset=utf-8"));
+// Diğer ÇevikPos sitelerinin (Davetiye vb.) yayın sırasında güncelleme sayfasına gömdüğü marka logosu
+app.MapGet("/marka-logosu", (AyarDeposu depo) =>
+{
+    var logo = depo.Oku().Genel.LogoYolu;
+    return Gorunum.GuvenliGorsel(logo) ? Results.Redirect(logo) : Results.NotFound();
+});
 app.MapGet("/sitemap.xml", (HttpRequest r, AyarDeposu depo) =>
 {
     var site = SiteGorunumu.Olustur(depo.Oku());
