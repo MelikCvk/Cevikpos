@@ -68,7 +68,7 @@ Teslim süresi, kaç revizyon hakkınız olduğu, yıllık yenileme ücretleri v
         {
             Kod = "web-sitesi-fiyatlari-neye-gore-degisir",
             Baslik = "Web Sitesi Fiyatları Neye Göre Değişir?",
-            Ozet = "Aynı iş için çok farklı teklifler mi aldınız? Web sitesi fiyatını belirleyen tasarım, sayfa sayısı, panel, e-ticaret, hosting ve bakım kalemlerini sade bir dille anlattık.",
+            Ozet = "Aynı iş için çok farklı teklifler mi aldınız? Web sitesi fiyatını belirleyen tasarım, sayfa sayısı, panel, e-ticaret, hosting ve bakım kalemlerini sade dille anlattık.",
             Tarih = Tarih,
             Icerik = """
 "Web sitesi kaç para?" sorusunun tek bir cevabı yok. Aynı işletme için bir firmadan çok düşük, başka bir firmadan birkaç kat fazla teklif gelebilir. Farkı anlamak için fiyatı oluşturan kalemleri bilmek gerekir.

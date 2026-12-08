@@ -72,7 +72,7 @@ public class DuzenAyarlari
         Sira ??= [];
         Ozel ??= [];
         var ozelKimlikler = new HashSet<string>();
-        Ozel = Ozel.Where(o => o is not null && Regex.IsMatch(o.Id ?? "", "^o[0-9a-f]{8}$") && ozelKimlikler.Add(o.Id)).Take(AzamiOzel).ToList();
+        Ozel = Ozel.Where(o => o is not null && Regex.IsMatch(o.Id ?? "", "^o[0-9a-f]{8}$") && ozelKimlikler.Add(o.Id!)).Take(AzamiOzel).ToList();
         foreach (var o in Ozel)
         {
             o.Maddeler = (o.Maddeler ?? []).Take(AzamiMadde).ToList();
