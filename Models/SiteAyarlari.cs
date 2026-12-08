@@ -329,7 +329,10 @@ public class IletisimAyarlari
 
     /// <summary>KVKK metinlerindeki veri sorumlusu (şirket yoksa işletme sahibinin adı soyadı).</summary>
     [Display(Name = "Veri sorumlusu"), StringLength(120)]
-    public string VeriSorumlusu { get; set; } = "";
+    public string VeriSorumlusu { get; set; } = VarsayilanVeriSorumlusu;
+
+    /// <summary>Panelde boş bırakılırsa kullanılan veri sorumlusu.</summary>
+    public const string VarsayilanVeriSorumlusu = "Melik Çevik";
 
     [Display(Name = "KVKK başvuru e-postası"), StringLength(120)]
     [RegularExpression(@"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "Geçerli bir e-posta adresi yazın.")]

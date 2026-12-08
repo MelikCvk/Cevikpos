@@ -70,6 +70,7 @@ public sealed class AyarDeposu
     {
         if (a.Genel.SeoBaslik == GenelAyarlar.EskiSeoBaslik) a.Genel.SeoBaslik = GenelAyarlar.YeniSeoBaslik;
         if (a.Genel.SeoAciklama == GenelAyarlar.EskiSeoAciklama) a.Genel.SeoAciklama = GenelAyarlar.YeniSeoAciklama;
+        if (string.IsNullOrWhiteSpace(a.Iletisim.VeriSorumlusu)) a.Iletisim.VeriSorumlusu = IletisimAyarlari.VarsayilanVeriSorumlusu;
         // İlk sürümdeki bir varsayılan yazının özeti 170 karakter sınırını 1 karakter aşıyordu; panelde kaydedilemiyordu
         foreach (var y in a.Blog?.Yazilar ?? [])
             if (y.Ozet == "Aynı iş için çok farklı teklifler mi aldınız? Web sitesi fiyatını belirleyen tasarım, sayfa sayısı, panel, e-ticaret, hosting ve bakım kalemlerini sade bir dille anlattık.")

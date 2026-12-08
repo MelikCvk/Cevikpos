@@ -28,7 +28,7 @@ public class IletisimModel(AyarDeposu depo) : PageModel
             Telefon = Form.Telefon.Trim(),
             Eposta = Form.Eposta.Trim(),
             Adres = Form.Adres.Trim(),
-            VeriSorumlusu = Form.VeriSorumlusu.Trim(),
+            VeriSorumlusu = string.IsNullOrWhiteSpace(Form.VeriSorumlusu) ? IletisimAyarlari.VarsayilanVeriSorumlusu : Form.VeriSorumlusu.Trim(),
             KvkkEposta = Form.KvkkEposta.Trim(),
             KvkkAdres = Form.KvkkAdres.Trim()
         });
