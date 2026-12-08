@@ -146,261 +146,302 @@
         </div>
     </section>
 
-    <!-- Teknolojiler -->
-    @if (site.Teknolojiler.Count > 0)
+    <!-- Bölümler: yönetimdeki sıra ve görünürlükle -->
+    @foreach (var satir in a.Duzen.Sira)
     {
-        <section class="serit" aria-label="@b.TeknolojiBaslik">
-            <div class="kap serit-ic">
-                @if (!string.IsNullOrWhiteSpace(b.TeknolojiBaslik))
-                {
-                    <p class="serit-baslik">@b.TeknolojiBaslik</p>
-                }
-                <div class="serit-pencere">
-                    <div class="serit-iz">
-                        @for (var kopya = 0; kopya < 4; kopya++)
+        // Web çözümlerinin görünürlüğü kendi sayfasındaki "Bölümü sitede göster" ayarıdır (hizmetVar)
+        if (!satir.Gorunur && satir.Kod != "hizmetler") { continue; }
+        switch (satir.Kod)
+        {
+            case "teknoloji": B_teknoloji(); break;
+            case "urunler": B_urunler(); break;
+            case "hizmetler": B_hizmetler(); break;
+            case "surec": B_surec(); break;
+            case "neden": B_neden(); break;
+            case "iletisim": B_iletisim(); break;
+            default:
+                if (a.Duzen.OzelBul(satir.Kod) is { } ozel) { <partial name="_OzelBolum" model="(ozel, No())" /> }
+                break;
+        }
+    }
+
+@{
+    void B_teknoloji()
+    {
+            if (site.Teknolojiler.Count > 0)
+            {
+                <section class="serit" aria-label="@b.TeknolojiBaslik">
+                    <div class="kap serit-ic">
+                        @if (!string.IsNullOrWhiteSpace(b.TeknolojiBaslik))
                         {
-                            <ul class="serit-liste" aria-hidden="@(kopya > 0 ? "true" : null)">
-                                @foreach (var t in site.Teknolojiler)
+                            <p class="serit-baslik">@b.TeknolojiBaslik</p>
+                        }
+                        <div class="serit-pencere">
+                            <div class="serit-iz">
+                                @for (var kopya = 0; kopya < 4; kopya++)
                                 {
-                                    <li>@t</li>
+                                    <ul class="serit-liste" aria-hidden="@(kopya > 0 ? "true" : null)">
+                                        @foreach (var t in site.Teknolojiler)
+                                        {
+                                            <li>@t</li>
+                                        }
+                                    </ul>
                                 }
-                            </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            }
+    }
+}
+
+@{
+    void B_urunler()
+    {
+            <section class="bolum" id="urunler">
+                <div class="kap">
+                    <div class="baslik-blok">
+                        @{ Etiket(No(), b.UrunlerEtiket); }
+                        <h2>@Gorunum.Vurgula(b.UrunlerBaslik)</h2>
+                        @if (!string.IsNullOrWhiteSpace(b.UrunlerAlt))
+                        {
+                            <p>@b.UrunlerAlt</p>
+                        }
+                    </div>
+                    <div class="urunler@(site.Urunler.Count is 3 or 5 or 6 or 9 ? " urunler-uclu" : "")">
+                        @foreach (var u in site.Urunler)
+                        {
+                            var ozellikler = u.Ozellikler.Where(o => !string.IsNullOrWhiteSpace(o)).Take(4).ToList();
+                            <article class="urun isik@(u.CanliMi ? " urun-canli" : "")" id="urun-@u.Id" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)" data-gorun>
+                                <div class="urun-pencere" aria-hidden="true">
+                                    <div class="pencere-cubuk">
+                                        <span class="noktalar"><i></i><i></i><i></i></span>
+                                        <span class="adres-cubugu">
+                                            @if (u.CanliMi)
+                                            {
+                                                @kilit<span>@Gorunum.AlanAdi(u.Adres)</span>
+                                            }
+                                            else
+                                            {
+                                                <span>geliştiriliyor…</span>
+                                            }
+                                        </span>
+                                    </div>
+                                    <div class="urun-ekran">
+                                        <span class="iskelet"><i></i><i></i><i></i><i></i></span>
+                                        <span class="urun-iz">@Ikonlar.Svg(u.Ikon)</span>
+                                        @{ Gorsel(u, "urun-ikon"); }
+                                        <span class="urun-ekran-ad">@u.Ad</span>
+                                        @if (!string.IsNullOrWhiteSpace(u.Kisa))
+                                        {
+                                            <span class="urun-ekran-kisa">@u.Kisa</span>
+                                        }
+                                        @if (!u.CanliMi)
+                                        {
+                                            <span class="yapim"><i></i></span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="urun-govde">
+                                    <div class="urun-ust">
+                                        @{ Durum(u); }
+                                        @if (!string.IsNullOrWhiteSpace(u.Kimin))
+                                        {
+                                            <span class="urun-kimin">@u.Kimin</span>
+                                        }
+                                    </div>
+                                    <h3>@u.Ad</h3>
+                                    @if (!string.IsNullOrWhiteSpace(u.Aciklama))
+                                    {
+                                        <p class="urun-aciklama">@u.Aciklama</p>
+                                    }
+                                    @if (ozellikler.Count > 0)
+                                    {
+                                        <ul class="ozellikler">
+                                            @foreach (var o in ozellikler)
+                                            {
+                                                <li><span class="tik">@tik</span>@o</li>
+                                            }
+                                        </ul>
+                                    }
+                                    <a class="urun-detay" href="/urunler/@u.Id">@u.Ad hakkında detaylı bilgi →</a>
+                                    <div class="urun-alt">
+                                        @if (u.CanliMi)
+                                        {
+                                            <a class="urun-link" href="@u.Adres" rel="noopener">
+                                                <span><b>@b.CanliDugme</b><small>@Gorunum.AlanAdi(u.Adres)</small></span>@ok
+                                            </a>
+                                        }
+                                        else if (Gorunum.BilgiAdresi(a.Iletisim, u) is { } bilgi)
+                                        {
+                                            <a class="urun-link" href="@bilgi" rel="noopener">
+                                                <span><b>@b.YakindaDugme</b>@if (!string.IsNullOrWhiteSpace(b.YakindaDugmeAlt)) {<small>@b.YakindaDugmeAlt</small>}</span>@ok
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="urun-link urun-link-pasif"><span><b>@b.YakindaDugme</b></span></span>
+                                        }
+                                    </div>
+                                </div>
+                            </article>
                         }
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
     }
+}
 
-    <!-- Ürünler -->
-    <section class="bolum" id="urunler">
-        <div class="kap">
-            <div class="baslik-blok">
-                @{ Etiket(No(), b.UrunlerEtiket); }
-                <h2>@Gorunum.Vurgula(b.UrunlerBaslik)</h2>
-                @if (!string.IsNullOrWhiteSpace(b.UrunlerAlt))
-                {
-                    <p>@b.UrunlerAlt</p>
-                }
-            </div>
-            <div class="urunler@(site.Urunler.Count is 3 or 5 or 6 or 9 ? " urunler-uclu" : "")">
-                @foreach (var u in site.Urunler)
-                {
-                    var ozellikler = u.Ozellikler.Where(o => !string.IsNullOrWhiteSpace(o)).Take(4).ToList();
-                    <article class="urun isik@(u.CanliMi ? " urun-canli" : "")" id="urun-@u.Id" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)" data-gorun>
-                        <div class="urun-pencere" aria-hidden="true">
-                            <div class="pencere-cubuk">
-                                <span class="noktalar"><i></i><i></i><i></i></span>
-                                <span class="adres-cubugu">
-                                    @if (u.CanliMi)
-                                    {
-                                        @kilit<span>@Gorunum.AlanAdi(u.Adres)</span>
-                                    }
-                                    else
-                                    {
-                                        <span>geliştiriliyor…</span>
-                                    }
-                                </span>
-                            </div>
-                            <div class="urun-ekran">
-                                <span class="iskelet"><i></i><i></i><i></i><i></i></span>
-                                <span class="urun-iz">@Ikonlar.Svg(u.Ikon)</span>
-                                @{ Gorsel(u, "urun-ikon"); }
-                                <span class="urun-ekran-ad">@u.Ad</span>
-                                @if (!string.IsNullOrWhiteSpace(u.Kisa))
-                                {
-                                    <span class="urun-ekran-kisa">@u.Kisa</span>
-                                }
-                                @if (!u.CanliMi)
-                                {
-                                    <span class="yapim"><i></i></span>
-                                }
-                            </div>
+@{
+    void B_hizmetler()
+    {
+            if (hizmetVar)
+            {
+                <section class="bolum bolum-hizmet" id="hizmetler">
+                    <div class="kap">
+                        <div class="baslik-blok">
+                            @{ Etiket(No(), h.Etiket); }
+                            <h2>@Gorunum.Vurgula(h.Baslik)</h2>
+                            @if (!string.IsNullOrWhiteSpace(h.Alt))
+                            {
+                                <p>@h.Alt</p>
+                            }
                         </div>
-                        <div class="urun-govde">
-                            <div class="urun-ust">
-                                @{ Durum(u); }
-                                @if (!string.IsNullOrWhiteSpace(u.Kimin))
-                                {
-                                    <span class="urun-kimin">@u.Kimin</span>
-                                }
-                            </div>
-                            <h3>@u.Ad</h3>
-                            @if (!string.IsNullOrWhiteSpace(u.Aciklama))
+                        <ul class="hizmetler" style="--sutun:@(site.Hizmetler.Count is 4 or 8 ? 4 : 3)">
+                            @foreach (var hz in site.Hizmetler)
                             {
-                                <p class="urun-aciklama">@u.Aciklama</p>
-                            }
-                            @if (ozellikler.Count > 0)
-                            {
-                                <ul class="ozellikler">
-                                    @foreach (var o in ozellikler)
+                                var etiketler = hz.EtiketListesi().ToList();
+                                <li class="hizmet isik" data-gorun style="@Gorunum.RenkStili(hz.Renk1, hz.Renk2)">
+                                    <span class="hizmet-ikon">@Ikonlar.Svg(hz.Ikon)</span>
+                                    <h3>@hz.Baslik</h3>
+                                    @if (!string.IsNullOrWhiteSpace(hz.Metin))
                                     {
-                                        <li><span class="tik">@tik</span>@o</li>
+                                        <p>@hz.Metin</p>
                                     }
-                                </ul>
+                                    @if (etiketler.Count > 0)
+                                    {
+                                        <ul class="hizmet-etiketler">
+                                            @foreach (var e in etiketler)
+                                            {
+                                                <li>@e</li>
+                                            }
+                                        </ul>
+                                    }
+                                </li>
                             }
-                            <a class="urun-detay" href="/urunler/@u.Id">@u.Ad hakkında detaylı bilgi →</a>
-                            <div class="urun-alt">
-                                @if (u.CanliMi)
-                                {
-                                    <a class="urun-link" href="@u.Adres" rel="noopener">
-                                        <span><b>@b.CanliDugme</b><small>@Gorunum.AlanAdi(u.Adres)</small></span>@ok
-                                    </a>
-                                }
-                                else if (Gorunum.BilgiAdresi(a.Iletisim, u) is { } bilgi)
-                                {
-                                    <a class="urun-link" href="@bilgi" rel="noopener">
-                                        <span><b>@b.YakindaDugme</b>@if (!string.IsNullOrWhiteSpace(b.YakindaDugmeAlt)) {<small>@b.YakindaDugmeAlt</small>}</span>@ok
-                                    </a>
-                                }
-                                else
-                                {
-                                    <span class="urun-link urun-link-pasif"><span><b>@b.YakindaDugme</b></span></span>
-                                }
-                            </div>
+                        </ul>
+                        <div class="hizmet-cta" data-gorun>
+                            <p>@h.DugmeAlt <a class="hizmet-detay" href="/web-cozumleri">Tüm hizmetler ve sık sorulanlar →</a></p>
+                            <a class="dugme dugme-renkli dugme-buyuk" href="@site.HizmetTeklifAdresi" rel="@(site.HizmetTeklifAdresi.StartsWith("http") ? "noopener" : null)">@(site.HizmetTeklifAdresi.StartsWith("http") ? wa : kod) @h.Dugme</a>
                         </div>
-                    </article>
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- Web çözümleri -->
-    @if (hizmetVar)
-    {
-        <section class="bolum bolum-hizmet" id="hizmetler">
-            <div class="kap">
-                <div class="baslik-blok">
-                    @{ Etiket(No(), h.Etiket); }
-                    <h2>@Gorunum.Vurgula(h.Baslik)</h2>
-                    @if (!string.IsNullOrWhiteSpace(h.Alt))
-                    {
-                        <p>@h.Alt</p>
-                    }
-                </div>
-                <ul class="hizmetler" style="--sutun:@(site.Hizmetler.Count is 4 or 8 ? 4 : 3)">
-                    @foreach (var hz in site.Hizmetler)
-                    {
-                        var etiketler = hz.EtiketListesi().ToList();
-                        <li class="hizmet isik" data-gorun style="@Gorunum.RenkStili(hz.Renk1, hz.Renk2)">
-                            <span class="hizmet-ikon">@Ikonlar.Svg(hz.Ikon)</span>
-                            <h3>@hz.Baslik</h3>
-                            @if (!string.IsNullOrWhiteSpace(hz.Metin))
-                            {
-                                <p>@hz.Metin</p>
-                            }
-                            @if (etiketler.Count > 0)
-                            {
-                                <ul class="hizmet-etiketler">
-                                    @foreach (var e in etiketler)
-                                    {
-                                        <li>@e</li>
-                                    }
-                                </ul>
-                            }
-                        </li>
-                    }
-                </ul>
-                <div class="hizmet-cta" data-gorun>
-                    <p>@h.DugmeAlt <a class="hizmet-detay" href="/web-cozumleri">Tüm hizmetler ve sık sorulanlar →</a></p>
-                    <a class="dugme dugme-renkli dugme-buyuk" href="@site.HizmetTeklifAdresi" rel="@(site.HizmetTeklifAdresi.StartsWith("http") ? "noopener" : null)">@(site.HizmetTeklifAdresi.StartsWith("http") ? wa : kod) @h.Dugme</a>
-                </div>
-            </div>
-        </section>
-    }
-
-    <!-- Süreç -->
-    @if (site.Adimlar.Count > 0)
-    {
-        <section class="bolum bolum-surec" id="surec">
-            <div class="kap">
-                <div class="baslik-blok">
-                    @{ Etiket(No(), b.SurecEtiket); }
-                    <h2>@Gorunum.Vurgula(b.SurecBaslik)</h2>
-                    @if (!string.IsNullOrWhiteSpace(b.SurecAlt))
-                    {
-                        <p>@b.SurecAlt</p>
-                    }
-                </div>
-                <p class="git-komut" aria-hidden="true"><span>❯</span> git log --reverse --oneline</p>
-                <ol class="surec" style="--adim:@site.Adimlar.Count">
-                    @for (var i = 0; i < site.Adimlar.Count; i++)
-                    {
-                        var s = site.Adimlar[i];
-                        <li class="adim isik" data-gorun>
-                            <span class="adim-dugum" aria-hidden="true"></span>
-                            <span class="adim-ust" aria-hidden="true"><code>@IndexModel.Ozetler[i % IndexModel.Ozetler.Length]</code> adım @((i + 1).ToString("00"))</span>
-                            <h3>@s.Baslik</h3>
-                            @if (!string.IsNullOrWhiteSpace(s.Metin))
-                            {
-                                <p>@s.Metin</p>
-                            }
-                        </li>
-                    }
-                </ol>
-            </div>
-        </section>
-    }
-
-    <!-- Neden -->
-    @if (maddeler.Count > 0)
-    {
-        <section class="bolum" id="neden">
-            <div class="kap">
-                <div class="baslik-blok">
-                    @{ Etiket(No(), b.NedenEtiket); }
-                    <h2>@Gorunum.Vurgula(b.NedenBaslik)</h2>
-                    @if (!string.IsNullOrWhiteSpace(b.NedenAlt))
-                    {
-                        <p>@b.NedenAlt</p>
-                    }
-                </div>
-                <ul class="nedenler" style="--sutun:@(maddeler.Count is 3 or 5 or 6 ? 3 : 4)">
-                    @for (var i = 0; i < maddeler.Count; i++)
-                    {
-                        var m = maddeler[i];
-                        <li class="isik" data-gorun style="@Gorunum.RenkStili(m.Renk1, m.Renk2)">
-                            <span class="neden-no" aria-hidden="true">@((i + 1).ToString("00"))</span>
-                            <span class="neden-ikon">@Ikonlar.Svg(m.Ikon)</span>
-                            <h3>@m.Baslik</h3>
-                            <p>@m.Metin</p>
-                        </li>
-                    }
-                </ul>
-            </div>
-        </section>
-    }
-
-    <!-- İletişim -->
-    <section class="bolum bolum-iletisim" id="iletisim">
-        <div class="kap">
-            <div class="cta" data-gorun>
-                <div class="cta-ic">
-                    <div class="cta-metin">
-                        @{ Etiket(No(), b.IletisimEtiket); }
-                        <h2>@Gorunum.Vurgula(b.IletisimBaslik)</h2>
-                        @if (!string.IsNullOrWhiteSpace(b.IletisimMetin))
-                        {
-                            <p>@b.IletisimMetin</p>
-                        }
-                        @if (site.Kanallar.Count > 0)
-                        {
-                            <div class="kanallar">
-                                @foreach (var k in site.Kanallar)
-                                {
-                                    <a class="kanal kanal-@k.Tur" href="@k.Adres" rel="@(k.DisLink ? "noopener" : null)">
-                                        <span class="kanal-ikon">@Ikonlar.Sabit(k.IkonYolu)</span>
-                                        <span class="kanal-metin"><b>@k.Baslik</b><span>@k.Deger</span></span>@ok
-                                    </a>
-                                }
-                            </div>
-                        }
                     </div>
-                    <div class="pencere kod-penceresi" aria-hidden="true">
-                        <div class="pencere-cubuk">
-                            <span class="noktalar"><i></i><i></i><i></i></span>
-                            <span class="pencere-ad">proje.ts</span>
+                </section>
+            }
+    }
+}
+
+@{
+    void B_surec()
+    {
+            if (site.Adimlar.Count > 0)
+            {
+                <section class="bolum bolum-surec" id="surec">
+                    <div class="kap">
+                        <div class="baslik-blok">
+                            @{ Etiket(No(), b.SurecEtiket); }
+                            <h2>@Gorunum.Vurgula(b.SurecBaslik)</h2>
+                            @if (!string.IsNullOrWhiteSpace(b.SurecAlt))
+                            {
+                                <p>@b.SurecAlt</p>
+                            }
                         </div>
+                        <p class="git-komut" aria-hidden="true"><span>❯</span> git log --reverse --oneline</p>
+                        <ol class="surec" style="--adim:@site.Adimlar.Count">
+                            @for (var i = 0; i < site.Adimlar.Count; i++)
+                            {
+                                var s = site.Adimlar[i];
+                                <li class="adim isik" data-gorun>
+                                    <span class="adim-dugum" aria-hidden="true"></span>
+                                    <span class="adim-ust" aria-hidden="true"><code>@IndexModel.Ozetler[i % IndexModel.Ozetler.Length]</code> adım @((i + 1).ToString("00"))</span>
+                                    <h3>@s.Baslik</h3>
+                                    @if (!string.IsNullOrWhiteSpace(s.Metin))
+                                    {
+                                        <p>@s.Metin</p>
+                                    }
+                                </li>
+                            }
+                        </ol>
+                    </div>
+                </section>
+            }
+    }
+}
+
+@{
+    void B_neden()
+    {
+            if (maddeler.Count > 0)
+            {
+                <section class="bolum" id="neden">
+                    <div class="kap">
+                        <div class="baslik-blok">
+                            @{ Etiket(No(), b.NedenEtiket); }
+                            <h2>@Gorunum.Vurgula(b.NedenBaslik)</h2>
+                            @if (!string.IsNullOrWhiteSpace(b.NedenAlt))
+                            {
+                                <p>@b.NedenAlt</p>
+                            }
+                        </div>
+                        <ul class="nedenler" style="--sutun:@(maddeler.Count is 3 or 5 or 6 ? 3 : 4)">
+                            @for (var i = 0; i < maddeler.Count; i++)
+                            {
+                                var m = maddeler[i];
+                                <li class="isik" data-gorun style="@Gorunum.RenkStili(m.Renk1, m.Renk2)">
+                                    <span class="neden-no" aria-hidden="true">@((i + 1).ToString("00"))</span>
+                                    <span class="neden-ikon">@Ikonlar.Svg(m.Ikon)</span>
+                                    <h3>@m.Baslik</h3>
+                                    <p>@m.Metin</p>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </section>
+            }
+    }
+}
+
+@{
+    void B_iletisim()
+    {
+            <section class="bolum bolum-iletisim" id="iletisim">
+                <div class="kap">
+                    <div class="cta" data-gorun>
+                        <div class="cta-ic">
+                            <div class="cta-metin">
+                                @{ Etiket(No(), b.IletisimEtiket); }
+                                <h2>@Gorunum.Vurgula(b.IletisimBaslik)</h2>
+                                @if (!string.IsNullOrWhiteSpace(b.IletisimMetin))
+                                {
+                                    <p>@b.IletisimMetin</p>
+                                }
+                                @if (site.Kanallar.Count > 0)
+                                {
+                                    <div class="kanallar">
+                                        @foreach (var k in site.Kanallar)
+                                        {
+                                            <a class="kanal kanal-@k.Tur" href="@k.Adres" rel="@(k.DisLink ? "noopener" : null)">
+                                                <span class="kanal-ikon">@Ikonlar.Sabit(k.IkonYolu)</span>
+                                                <span class="kanal-metin"><b>@k.Baslik</b><span>@k.Deger</span></span>@ok
+                                            </a>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="pencere kod-penceresi" aria-hidden="true">
+                                <div class="pencere-cubuk">
+                                    <span class="noktalar"><i></i><i></i><i></i></span>
+                                    <span class="pencere-ad">proje.ts</span>
+                                </div>
 <pre><code><span class="k">const</span> <span class="n">proje</span> = <span class="k">await</span> <span class="f">@Gorunum.KisaKod(markaDuz)</span>.<span class="f">baslat</span>({
   <span class="o">fikir</span>:  <span class="s">"sizin fikriniz"</span>,
   <span class="o">ekip</span>:   <span class="s">"@markaDuz"</span>,
@@ -409,8 +450,10 @@
 });
 
 <span class="y">// ✓ proje.durum === "yayında"</span></code></pre>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
+            </section>
+    }
+}

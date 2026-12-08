@@ -57,6 +57,8 @@ public sealed class AyarDeposu
         _log = log;
         _ayarlar = DosyadanOku() ?? new SiteAyarlari();
         EskiVarsayilanlariGuncelle(_ayarlar);
+        _ayarlar.Duzen ??= new();
+        _ayarlar.Duzen.Onar(); // eski dosyalarda bölüm sırası yok: varsayılan kurulur
         BakimSayfasiniYaz(_ayarlar);
     }
 
@@ -90,6 +92,8 @@ public sealed class AyarDeposu
         {
             var kopya = Kopyala(_ayarlar);
             degistir(kopya);
+            kopya.Duzen ??= new();
+            kopya.Duzen.Onar();
             Yaz(kopya);
             Volatile.Write(ref _ayarlar, kopya);
         }
@@ -108,6 +112,8 @@ public sealed class AyarDeposu
         if (!File.Exists(yol)) return false;
         var yedek = JsonSerializer.Deserialize<SiteAyarlari>(File.ReadAllText(yol), JsonSecenekleri);
         if (yedek is null) return false;
+        yedek.Duzen ??= new();
+        yedek.Duzen.Onar();
         lock (_kilit)
         {
             Yaz(yedek);

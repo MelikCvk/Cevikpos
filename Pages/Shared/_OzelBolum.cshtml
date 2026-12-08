@@ -1,0 +1,57 @@
+@using CevikposWeb.Models
+@using CevikposWeb.Services
+@model (OzelBolum Bolum, string No)
+@{
+    var o = Model.Bolum;
+    var maddeler = o.Maddeler.Where(m => !string.IsNullOrWhiteSpace(m.Baslik) || !string.IsNullOrWhiteSpace(m.Metin)).ToList();
+    var paragraflar = o.Alt.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var gorsel = o.Tur == "gorsel" && Gorunum.GuvenliGorsel(o.GorselYolu);
+    var dugme = o.DugmeMetni.Length > 0 && OzelBolumKurallari.GuvenliAdres(o.DugmeAdresi);
+    var dis = o.DugmeAdresi.StartsWith("http", StringComparison.Ordinal);
+}
+<section class="bolum bolum-ozel bolum-ozel-@o.Tur" id="@o.Id">
+    <div class="kap@(gorsel ? " ozel-gorselli" + (o.GorselSolda ? " ozel-gorsel-solda" : "") : "")">
+        <div class="baslik-blok">
+            @if (o.Etiket.Length > 0) { <span class="ust-etiket"><b>@Model.No /</b> @o.Etiket</span> }
+            @if (o.Baslik.Length > 0) { <h2>@Gorunum.Vurgula(o.Baslik)</h2> }
+            @foreach (var p in paragraflar) { <p>@p</p> }
+            @if (dugme && o.Tur is "metin" or "gorsel")
+            {
+                <div class="ozel-dugme"><a class="dugme dugme-renkli dugme-buyuk" href="@o.DugmeAdresi" rel="@(dis ? "noopener" : null)">@o.DugmeMetni</a></div>
+            }
+        </div>
+        @if (gorsel)
+        {
+            <img class="ozel-gorsel" src="@o.GorselYolu" alt="" loading="lazy" data-gorun>
+        }
+        @if (o.Tur == "kartlar" && maddeler.Count > 0)
+        {
+            <ul class="nedenler ozel-kartlar" style="--sutun:@(maddeler.Count is 3 or 5 or 6 ? 3 : maddeler.Count is 1 or 2 ? maddeler.Count : 4)">
+                @for (var i = 0; i < maddeler.Count; i++)
+                {
+                    <li class="isik" data-gorun>
+                        <span class="neden-no" aria-hidden="true">@((i + 1).ToString("00"))</span>
+                        @if (maddeler[i].Baslik.Length > 0) { <h3>@maddeler[i].Baslik</h3> }
+                        @if (maddeler[i].Metin.Length > 0) { <p>@maddeler[i].Metin</p> }
+                    </li>
+                }
+            </ul>
+        }
+        @if (o.Tur == "sss" && maddeler.Count > 0)
+        {
+            <div class="sss">
+                @foreach (var q in maddeler)
+                {
+                    <details class="sss-madde" data-gorun>
+                        <summary><h3>@q.Baslik</h3><span class="sss-arti" aria-hidden="true"></span></summary>
+                        <p>@q.Metin</p>
+                    </details>
+                }
+            </div>
+        }
+        @if (dugme && o.Tur is "kartlar" or "sss")
+        {
+            <div class="ozel-dugme"><a class="dugme dugme-renkli dugme-buyuk" href="@o.DugmeAdresi" rel="@(dis ? "noopener" : null)">@o.DugmeMetni</a></div>
+        }
+    </div>
+</section>

@@ -6,6 +6,7 @@ ASP.NET Core 10 (Razor Pages). Ek NuGet paketi ve veritabanı yok; ayarlar JSON 
 - **Web çözümleri** `/web-cozumleri` ve **ürün sayfaları** `/urunler/{kısa-kod}`: Google'da ayrı ayrı bulunsunlar diye; yapısal veri (JSON-LD), sitemap.xml'e otomatik eklenir.
 - **SEO:** her sayfada canonical, Open Graph görseli (`wwwroot/img/og.png`), Organization şeması. Search Console doğrulama kodu panelde Marka ve SEO sayfasından girilir.
 - **Yönetim paneli** `/yonetim`: marka/logo/SEO, giriş bölümü, ürünler (ekle, sırala, gizle, sil, renk, ikon, logo), web çözümleri (hizmetler), bölüm metinleri, iletişim, yedekler, şifre.
+- **Bölüm düzeni** `/yonetim/duzen`: ana sayfa bölümlerinin sırası ve gizlenmesi (giriş hep üstte; ürünler ve iletişim taşınır ama gizlenmez). Yeni bölüm eklenebilir: düz metin, kartlar, sıkça sorulanlar, görsel + metin; isteğe bağlı düğme ve üst menü bağlantısı. Üst menü bu sırayı izler. Yeni bölüm gizli eklenir, hazır olunca gösterilir.
 
 ```
 Program.cs                 uygulama, güvenlik başlıkları, oturum

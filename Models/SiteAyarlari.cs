@@ -11,6 +11,8 @@ public class SiteAyarlari
     public BolumAyarlari Bolumler { get; set; } = new();
     public HizmetAyarlari Hizmetler { get; set; } = new();
     public IletisimAyarlari Iletisim { get; set; } = new();
+    /// <summary>Ana sayfa bölümlerinin sırası, görünürlüğü ve yönetimden eklenen özel bölümler.</summary>
+    public DuzenAyarlari Duzen { get; set; } = new();
 }
 
 public class GenelAyarlar

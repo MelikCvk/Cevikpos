@@ -1,0 +1,99 @@
+@page "{id}"
+@model CevikposWeb.Pages.Yonetim.OzelBolumModel
+@using CevikposWeb.Models
+@{
+    var o = Model.Form;
+    ViewData["Title"] = "Özel bölüm · " + DuzenAyarlari.TurAdi(o.Tur);
+    ViewData["Aciklama"] = "Başlıkta yıldız içine aldığınız kısım renkli yazılır: Neden *bizi* seçmelisiniz";
+    var maddeAdi = o.Tur == "sss" ? "Soru" : "Kart";
+}
+
+<form method="post" enctype="multipart/form-data" class="form">
+    @if (Model.Hata is not null) { <div class="uyari uyari-hata" role="alert">@Model.Hata</div> }
+
+    <section class="panel">
+        <h2>Bölüm</h2>
+        <div class="alanlar">
+            <div class="alan">
+                <label for="etiket">Kısa ad <small>(bölüm başında ve üst menüde)</small></label>
+                <input id="etiket" name="Form.Etiket" value="@o.Etiket" maxlength="30">
+            </div>
+            <div class="alan">
+                <label for="baslik">Başlık</label>
+                <input id="baslik" name="Form.Baslik" value="@o.Baslik" maxlength="120">
+            </div>
+        </div>
+        <div class="alan">
+            <label for="alt">Metin <small>(her satır ayrı paragraf)</small></label>
+            <textarea id="alt" name="Form.Alt" rows="4" maxlength="1200">@o.Alt</textarea>
+        </div>
+        <label class="secim"><input type="checkbox" name="Form.MenudeGoster" value="true" checked="@o.MenudeGoster"> Üst menüde bağlantısını göster</label>
+        <input type="hidden" name="Form.MenudeGoster" value="false">
+    </section>
+
+    @if (o.Tur == "gorsel")
+    {
+        <section class="panel">
+            <h2>Görsel</h2>
+            @if (Gorunum.GuvenliGorsel(Model.MevcutGorsel))
+            {
+                <p><img class="ozel-onizleme" src="@Model.MevcutGorsel" alt="Mevcut görsel" width="160"></p>
+            }
+            <div class="alan">
+                <label for="Gorsel">@(Gorunum.GuvenliGorsel(Model.MevcutGorsel) ? "Görseli değiştir" : "Görsel seç") <small>(PNG, JPG, WebP · en fazla 2 MB)</small></label>
+                <input type="file" id="Gorsel" name="Gorsel" accept="image/png,image/jpeg,image/webp">
+            </div>
+            @if (Gorunum.GuvenliGorsel(Model.MevcutGorsel))
+            {
+                <label class="secim"><input type="checkbox" name="GorselKaldir" value="true"> Görseli kaldır</label>
+            }
+            <label class="secim"><input type="checkbox" name="Form.GorselSolda" value="true" checked="@o.GorselSolda"> Görsel solda olsun</label>
+            <input type="hidden" name="Form.GorselSolda" value="false">
+        </section>
+    }
+
+    @if (o.Tur is "kartlar" or "sss")
+    {
+        <section class="panel">
+            <h2>@(maddeAdi)lar</h2>
+            <p class="panel-alt">En fazla @DuzenAyarlari.AzamiMadde. Sitede bu sırayla görünür; boş bırakılan satır kaydedilmez.</p>
+            <div class="maddeler">
+                @for (var i = 0; i < o.Maddeler.Count; i++)
+                {
+                    var m = o.Maddeler[i];
+                    var bos = m.Baslik.Length == 0 && m.Metin.Length == 0;
+                    <fieldset class="madde@(bos ? " madde-bos" : "")" data-madde>
+                        <legend>@maddeAdi @(i + 1)</legend>
+                        <div class="alan">
+                            <label for="mb-@i">@(o.Tur == "sss" ? "Soru" : "Başlık")</label>
+                            <input id="mb-@i" name="Form.Maddeler[@i].Baslik" value="@m.Baslik" maxlength="100">
+                        </div>
+                        <div class="alan">
+                            <label for="mm-@i">@(o.Tur == "sss" ? "Cevap" : "Metin")</label>
+                            <textarea id="mm-@i" name="Form.Maddeler[@i].Metin" rows="2" maxlength="600">@m.Metin</textarea>
+                        </div>
+                    </fieldset>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="panel">
+        <h2>Düğme <small>(isteğe bağlı)</small></h2>
+        <div class="alanlar">
+            <div class="alan">
+                <label for="dm">Düğme yazısı</label>
+                <input id="dm" name="Form.DugmeMetni" value="@o.DugmeMetni" maxlength="40" placeholder="Ör. Teklif alın">
+            </div>
+            <div class="alan">
+                <label for="da">Adres</label>
+                <input id="da" name="Form.DugmeAdresi" value="@o.DugmeAdresi" maxlength="300" placeholder="/web-cozumleri, #iletisim, https://…">
+            </div>
+        </div>
+    </section>
+
+    <div class="kaydet-cubugu">
+        <a asp-page="/Yonetim/Duzen" class="d d-ikincil">Vazgeç</a>
+        <button type="submit" class="d d-ana">Kaydet</button>
+    </div>
+</form>

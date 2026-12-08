@@ -678,3 +678,14 @@ a.urun-link:hover svg { transform: translateX(4px); }
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     .js [data-gorun] { opacity: 1; transform: none; }
 }
+
+/* ===== Yönetimden eklenen özel bölümler ===== */
+.bolum-ozel .baslik-blok p + p { margin-top: .6em; }
+.ozel-dugme { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+.ozel-gorselli { display: grid; gap: 40px; align-items: center; }
+.ozel-gorselli .baslik-blok { text-align: left; margin-inline: 0; }
+.ozel-gorsel { width: 100%; max-height: 480px; object-fit: cover; border-radius: 24px; border: 1px solid rgba(255,255,255,.08); }
+@media (min-width: 900px) {
+    .ozel-gorselli { grid-template-columns: 1fr 1fr; }
+    .ozel-gorsel-solda .ozel-gorsel { order: -1; }
+}

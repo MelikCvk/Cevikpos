@@ -117,20 +117,29 @@
         @{ Marka(true); }
 
         <nav class="menu" id="menu" aria-label="Ana menü">
-            <a href="@(on)#urunler">@b.UrunlerEtiket</a>
-            @if (s.HizmetVar)
+            @* Menü, ana sayfadaki bölüm sırasını ve görünürlüğünü izler *@
+            @foreach (var satir in s.Ayarlar.Duzen.Sira)
             {
-                <a href="/web-cozumleri" aria-current="@(yol == "/web-cozumleri" ? "page" : null)">@h.Etiket</a>
+                if (satir.Kod == "hizmetler")
+                {
+                    if (s.HizmetVar) { <a href="/web-cozumleri" aria-current="@(yol == "/web-cozumleri" ? "page" : null)">@h.Etiket</a> }
+                    continue;
+                }
+                if (!satir.Gorunur) { continue; }
+                switch (satir.Kod)
+                {
+                    case "urunler": <a href="@(on)#urunler">@b.UrunlerEtiket</a> break;
+                    case "surec" when s.Adimlar.Count > 0: <a href="@(on)#surec">@b.SurecEtiket</a> break;
+                    case "neden" when b.NedenMaddeleri.Any(m => !string.IsNullOrWhiteSpace(m.Baslik)): <a href="@(on)#neden">@b.NedenEtiket</a> break;
+                    case "iletisim": <a href="@(on)#iletisim">@b.IletisimEtiket</a> break;
+                    default:
+                        if (s.Ayarlar.Duzen.OzelBul(satir.Kod) is { MenudeGoster: true } o && (o.Etiket.Length > 0 || o.Baslik.Length > 0))
+                        {
+                            <a href="@(on)#@o.Id">@(o.Etiket.Length > 0 ? o.Etiket : Gorunum.Duz(o.Baslik))</a>
+                        }
+                        break;
+                }
             }
-            @if (s.Adimlar.Count > 0)
-            {
-                <a href="@(on)#surec">@b.SurecEtiket</a>
-            }
-            @if (b.NedenMaddeleri.Any(m => !string.IsNullOrWhiteSpace(m.Baslik)))
-            {
-                <a href="@(on)#neden">@b.NedenEtiket</a>
-            }
-            <a href="@(on)#iletisim">@b.IletisimEtiket</a>
             <a class="dugme dugme-renkli menu-cta" href="@projeAdresi" rel="@(s.Whatsapp is null ? null : "noopener")">@kod Proje başlat</a>
         </nav>
 

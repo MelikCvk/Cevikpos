@@ -1,0 +1,85 @@
+@page
+@model CevikposWeb.Pages.Yonetim.DuzenModel
+@using CevikposWeb.Models
+@{
+    ViewData["Title"] = "Bölüm düzeni";
+    ViewData["Aciklama"] = "Ana sayfadaki bölümlerin sırası ve görünürlüğü. Giriş bölümü her zaman en üsttedir. Üst menü de bu sırayı izler.";
+    var sira = Model.Ayarlar.Duzen.Sira;
+}
+
+<ul class="urun-listesi duzen-listesi">
+    <li class="urun-satir duzen-sabit" style="@Gorunum.RenkStili(null, null)">
+        <span class="urun-rozet">@Ikonlar.Svg("simsek")</span>
+        <div class="urun-bilgi">
+            <b>Giriş bölümü</b>
+            <span class="urun-etiketler"><span class="etiket">Hep en üstte</span><small>Düzenlemek için: Giriş bölümü</small></span>
+        </div>
+        <div class="urun-islemler"><a asp-page="/Yonetim/Vitrin" class="d d-ikincil d-kucuk">Düzenle</a></div>
+    </li>
+    @for (var i = 0; i < sira.Count; i++)
+    {
+        var s = sira[i];
+        var ozel = Model.Ayarlar.Duzen.OzelBul(s.Kod);
+        var gorunur = Model.Gorunur(s);
+        var duzenle = ozel is not null ? null : s.Kod switch
+        {
+            "urunler" => "/Yonetim/Urunler",
+            "hizmetler" => "/Yonetim/Hizmetler",
+            _ => "/Yonetim/Bolumler",
+        };
+        <li id="b-@s.Kod" class="urun-satir@(gorunur ? "" : " gizli")" style="@Gorunum.RenkStili(null, null)">
+            <span class="urun-rozet">@Ikonlar.Svg(ozel is null ? "sohbet" : "yildiz")</span>
+            <div class="urun-bilgi">
+                <b>@Model.Ad(s.Kod)</b>
+                <span class="urun-etiketler">
+                    <span class="etiket">@(ozel is null ? "Hazır bölüm" : "Özel · " + DuzenAyarlari.TurAdi(ozel.Tur))</span>
+                    @if (!gorunur) { <span class="etiket etiket-gizli">Gizli</span> }
+                    @if (ozel is { MenudeGoster: true }) { <small>Üst menüde</small> }
+                </span>
+            </div>
+            <div class="urun-islemler">
+                <form method="post" asp-page-handler="Tasi" asp-route-kod="@s.Kod" asp-route-yon="-1">
+                    <button class="d-ikon" type="submit" title="Yukarı taşı" aria-label="@Model.Ad(s.Kod) yukarı taşı" disabled="@(i == 0)">↑</button>
+                </form>
+                <form method="post" asp-page-handler="Tasi" asp-route-kod="@s.Kod" asp-route-yon="1">
+                    <button class="d-ikon" type="submit" title="Aşağı taşı" aria-label="@Model.Ad(s.Kod) aşağı taşı" disabled="@(i == sira.Count - 1)">↓</button>
+                </form>
+                @if (!DuzenModel.Gizlenemez.Contains(s.Kod))
+                {
+                    <form method="post" asp-page-handler="Gorunurluk" asp-route-kod="@s.Kod">
+                        <button class="d d-ikincil d-kucuk" type="submit">@(gorunur ? "Gizle" : "Göster")</button>
+                    </form>
+                }
+                @if (ozel is not null)
+                {
+                    <a asp-page="/Yonetim/OzelBolum" asp-route-id="@ozel.Id" class="d d-ana d-kucuk">Düzenle</a>
+                    <form method="post" asp-page-handler="Sil" asp-route-kod="@s.Kod" data-onay="“@Model.Ad(s.Kod)” silinsin mi? (Yedekler sayfasından geri alınabilir.)">
+                        <button class="d d-tehlike d-kucuk" type="submit">Sil</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-page="@duzenle" class="d d-ikincil d-kucuk">İçerik</a>
+                }
+            </div>
+        </li>
+    }
+</ul>
+
+@if (Model.Ayarlar.Duzen.Ozel.Count < DuzenAyarlari.AzamiOzel)
+{
+    <form method="post" asp-page-handler="Ekle" class="panel form duzen-ekle">
+        <h2>Yeni bölüm ekle</h2>
+        <div class="alan">
+            <label for="tur">Bölüm türü</label>
+            <select id="tur" name="tur">
+                @foreach (var t in DuzenAyarlari.OzelTurler)
+                {
+                    <!option value="@t.Kod">@t.Ad: @t.Aciklama</!option>
+                }
+            </select>
+        </div>
+        <div><button type="submit" class="d d-ana">+ Bölümü ekle</button></div>
+        <p class="panel-alt">Yeni bölüm gizli eklenir; içeriğini doldurduktan sonra listeden “Göster”e basın.</p>
+    </form>
+}

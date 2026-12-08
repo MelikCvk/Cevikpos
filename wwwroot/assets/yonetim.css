@@ -320,3 +320,8 @@ input[type="color"] { width: 46px; height: 38px; padding: 2px; border: 1px solid
 .sade-alt { color: var(--soluk); margin: 6px 0 20px; }
 .sade-dip { margin-top: 18px; text-align: center; }
 .sade-dip a { color: var(--soluk); font-weight: 600; text-decoration: none; }
+
+/* Bölüm düzeni */
+.duzen-sabit { opacity: .8; }
+.duzen-ekle { margin-top: 20px; }
+.ozel-onizleme { max-width: 220px; height: auto; border-radius: 12px; }
