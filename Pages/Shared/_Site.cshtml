@@ -24,6 +24,8 @@
         ["@type"] = "Organization",
         ["@id"] = kok + "/#kurulus",
         ["name"] = markaDuz,
+        // Aramada farklı yazımlar da markayla eşleşsin
+        ["alternateName"] = new[] { "Cevikpos", "Çevik Pos", "Cevik Pos", "ÇevikPOS", "Çevik Yazılım" },
         ["url"] = kok + "/",
         ["logo"] = ozelLogo ? kok + g.LogoYolu : kok + "/img/logo.png",
         ["image"] = ogGorsel,
@@ -197,7 +199,7 @@
         }
     </div>
     <div class="kap alt-telif">
-        <span>© @Gorunum.TurkiyeSaati().Year @markaDuz. Tüm hakları saklıdır.</span>
+        <span>© @Gorunum.TurkiyeSaati().Year @markaDuz (Cevikpos) · Web sitesi kurulumu, özel yazılım ve işletme uygulamaları. Tüm hakları saklıdır.</span>
         <span class="alt-durum"><span class="durum-nokta"></span>@s.CanliSayisi ürün yayında</span>
         <a href="#ust">Başa dön ↑</a>
     </div>

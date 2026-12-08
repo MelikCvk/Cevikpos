@@ -118,6 +118,26 @@ jobs:
             echo "::error::Beklenmeyen yanıt: HTTP $kod"; exit 1
           fi
 
+      - name: Google'a açık mı (DNS ve dış erişim)
+        continue-on-error: true
+        run: |
+          # Ziyaretçi ve Google sunucu IP'sini değil alan adını kullanır: DNS doğru mu, site dışarıdan açılıyor mu
+          echo "DNS: $(getent hosts $SITE_HOST | awk '{print $1}' | tr '\n' ' ')  (sunucu: $FTP_SERVER)"
+          for u in "https://$SITE_HOST/" "https://www.$SITE_HOST/" "http://$SITE_HOST/" "https://$SITE_HOST/robots.txt" "https://$SITE_HOST/sitemap.xml"; do
+            echo "$u → $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$u" || echo hata)"
+          done
+          curl -s --max-time 30 "https://$SITE_HOST/" | grep -o '<meta name="robots"[^>]*>\|<link rel="canonical"[^>]*>' || true
+
+      - name: Bing ve Yandex'e bildir (IndexNow)
+        continue-on-error: true
+        run: |
+          # Google IndexNow kullanmaz; Google için Search Console'a site haritası eklenmelidir
+          adresler=$(curl -s --max-time 30 "https://$SITE_HOST/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//' | python3 -c 'import json,sys;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          [ "$adresler" = "[]" ] && { echo "Site haritası okunamadı"; exit 0; }
+          curl -s -o /dev/null -w "IndexNow → HTTP %{http_code}\n" --max-time 30 -H "Content-Type: application/json; charset=utf-8" \
+            -d "{\"host\":\"$SITE_HOST\",\"key\":\"d2f4ba6eaf6ef8d065014c94c3923c50\",\"keyLocation\":\"https://$SITE_HOST/d2f4ba6eaf6ef8d065014c94c3923c50.txt\",\"urlList\":$adresler}" \
+            https://api.indexnow.org/indexnow
+
       - name: Hata olursa
         if: failure()
         run: echo "::warning::Yükleme yarıda kaldıysa site bakım sayfasında kalmış olabilir. Actions → bu çalışma → Re-run jobs ile tekrar deneyin."
