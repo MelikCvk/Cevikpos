@@ -729,3 +729,6 @@ a.urun-link:hover svg { transform: translateX(4px); }
 .yazi-giris { padding-bottom: 32px; }
 @media (min-width: 1024px) { .yazi-giris { padding-bottom: 40px; } }
 .bolum.yazi-bolum { padding-top: 24px; }
+
+/* Ekran okuyucu ve arama motoru için görünmez metin (link adını tamamlar) */
+.gizli-metin { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

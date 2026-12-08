@@ -84,7 +84,7 @@
         <div class="giris-dugmeler">
             @if (u.CanliMi)
             {
-                <a class="dugme dugme-renkli dugme-buyuk" href="@u.Adres" rel="noopener">@b.CanliDugme @ok</a>
+                <a class="dugme dugme-renkli dugme-buyuk" href="@u.Adres" rel="noopener" title="@u.Ad@(!string.IsNullOrEmpty(u.Kisa) ? " – " + u.Kisa : "")"><span class="gizli-metin">@u.Ad: </span>@b.CanliDugme @ok</a>
                 @if (bilgi is not null)
                 {
                     <a class="dugme dugme-cam dugme-buyuk" href="@bilgi" rel="noopener">@wa Bilgi alın</a>

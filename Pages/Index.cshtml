@@ -133,8 +133,9 @@
 
                 @if (ilkCanli is not null)
                 {
-                    <a class="cip cip-1" href="@ilkCanli.Adres" rel="noopener" style="@Gorunum.RenkStili(ilkCanli.Renk1, ilkCanli.Renk2)">
+                    <a class="cip cip-1" href="@ilkCanli.Adres" rel="noopener" title="@ilkCanli.Ad@(!string.IsNullOrEmpty(ilkCanli.Kisa) ? " – " + ilkCanli.Kisa : "")" style="@Gorunum.RenkStili(ilkCanli.Renk1, ilkCanli.Renk2)">
                         <span class="cip-ikon">@Ikonlar.Svg(ilkCanli.Ikon)</span>
+                        <span class="gizli-metin">@ilkCanli.Ad: </span>
                         <span>@Gorunum.AlanAdi(ilkCanli.Adres)<small><span class="durum-nokta"></span> yayında</small></span>
                     </a>
                 }
@@ -268,7 +269,8 @@
                                     <div class="urun-alt">
                                         @if (u.CanliMi)
                                         {
-                                            <a class="urun-link" href="@u.Adres" rel="noopener">
+                                            <a class="urun-link" href="@u.Adres" rel="noopener" title="@u.Ad@(!string.IsNullOrEmpty(u.Kisa) ? " – " + u.Kisa : "")">
+                                                <span class="gizli-metin">@u.Ad@(!string.IsNullOrEmpty(u.Kisa) ? " – " + u.Kisa : ""): </span>
                                                 <span><b>@b.CanliDugme</b><small>@Gorunum.AlanAdi(u.Adres)</small></span>@ok
                                             </a>
                                         }
