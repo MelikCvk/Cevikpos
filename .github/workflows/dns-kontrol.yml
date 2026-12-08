@@ -1,0 +1,25 @@
+# Alan adının DNS kayıtlarını (Search Console doğrulaması vb.) dışarıdan kontrol eder. Elle ya da bu dosya değişince çalışır.
+name: DNS kontrol
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dns-kontrol.yml']
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kayıtlar
+        run: |
+          for t in NS A TXT; do
+            echo "== $t (Google DNS)"; dig +short @8.8.8.8 cevikpos.com $t
+          done
+          echo "== Yetkili sunuculardan TXT"
+          for ns in $(dig +short @8.8.8.8 cevikpos.com NS); do echo "-- $ns"; dig +short @"$ns" cevikpos.com TXT; done
+          if dig +short @8.8.8.8 cevikpos.com TXT | grep -q google-site-verification; then
+            echo "SONUC: Google doğrulama kaydı görünüyor"
+          else
+            echo "SONUC: Google doğrulama kaydı henüz görünmüyor"
+          fi

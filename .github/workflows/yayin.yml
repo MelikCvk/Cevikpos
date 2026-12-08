@@ -8,6 +8,7 @@ name: cevikpos.com yayını
 on:
   push:
     branches: [main]
+    paths-ignore: ['.github/workflows/dns-kontrol.yml']
   workflow_dispatch:
 
 concurrency:
