@@ -1,4 +1,4 @@
-# Alan adının DNS kayıtlarını (Search Console doğrulaması vb.) dışarıdan kontrol eder. Elle ya da bu dosya değişince çalışır.
+# Alan adının DNS kayıtlarını ve sitelerin dışarıdan hızını kontrol eder. Elle ya da bu dosya değişince çalışır; siteyi yayınlamaz.
 name: DNS kontrol
 
 on:
@@ -23,3 +23,39 @@ jobs:
           else
             echo "SONUC: Google doğrulama kaydı henüz görünmüyor"
           fi
+
+  # Sitelerin dışarıdan hızı: ilk istek (uyku/soğuk başlangıç) ile sonrakiler, sıkıştırma, önbellek ve Lighthouse ölçümü
+  hiz:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Yanıt süreleri
+        run: |
+          for u in https://cevikpos.com/ https://onlinedavetiye.cevikpos.com/ https://qrmenu.cevikpos.com/ https://qrmenu.cevikpos.com/ornek-kafe https://iadego.cevikpos.com/ https://iadego.cevikpos.com/giris; do
+            echo "== $u"
+            for i in 1 2 3 4; do
+              curl -s -o /dev/null --compressed -H 'Accept-Encoding: br, gzip' --max-time 90 \
+                -w "  #$i kod=%{http_code} dns=%{time_namelookup} baglanti=%{time_connect} tls=%{time_appconnect} ilk_bayt=%{time_starttransfer} toplam=%{time_total} boyut=%{size_download}\n" "$u"
+            done
+            curl -s -D - -o /dev/null -H 'Accept-Encoding: br, gzip' --max-time 60 "$u" | grep -iE '^(content-encoding|cache-control|server|x-powered|content-length|alt-svc):' | sed 's/^/  /'
+          done
+      - name: Varlık başlıkları (CSS/JS/görsel önbellek ve sıkıştırma)
+        run: |
+          for kok in https://cevikpos.com https://onlinedavetiye.cevikpos.com https://qrmenu.cevikpos.com https://iadego.cevikpos.com; do
+            echo "== $kok"
+            html=$(curl -s --compressed --max-time 60 "$kok/")
+            for v in $(printf '%s' "$html" | grep -oE '(href|src)="/[^"]+\.(css|js|woff2|png|jpg|jpeg|webp|svg)(\?[^"]*)?"' | sed -E 's/^(href|src)="//; s/"$//' | sort -u | head -12); do
+              echo "-- $v"
+              curl -s -D - -o /dev/null -H 'Accept-Encoding: br, gzip' --max-time 60 "$kok$v" | grep -iE '^(HTTP|content-encoding|cache-control|content-length|content-type):' | sed 's/^/   /'
+            done
+          done
+      - name: Lighthouse (mobil)
+        run: |
+          for u in https://cevikpos.com/ https://onlinedavetiye.cevikpos.com/ https://qrmenu.cevikpos.com/ornek-kafe https://iadego.cevikpos.com/; do
+            ad=$(echo "$u" | sed -E 's#https://##; s#[/.]#_#g')
+            npx -y lighthouse@12 "$u" --quiet --only-categories=performance --chrome-flags="--headless=new --no-sandbox" \
+              --output=json --output-path="lh_$ad.json" || { echo "$u ölçülemedi"; continue; }
+            echo "== $u"
+            jq -r '"  puan=\(.categories.performance.score*100|floor) FCP=\(.audits["first-contentful-paint"].displayValue) LCP=\(.audits["largest-contentful-paint"].displayValue) TBT=\(.audits["total-blocking-time"].displayValue) CLS=\(.audits["cumulative-layout-shift"].displayValue) sunucu=\(.audits["server-response-time"].displayValue // "-") toplam=\(.audits["total-byte-weight"].displayValue)"' "lh_$ad.json"
+            jq -r '.audits["network-requests"].details.items | sort_by(-.transferSize) | .[0:8][] | "    \(.transferSize/1024|floor) KB  \(.resourceType)  \(.url)"' "lh_$ad.json"
+            jq -r '[.audits[] | select(.details.type=="opportunity" and (.score // 1) < 0.9)] | .[] | "    FIRSAT: \(.title) \(.displayValue // "")"' "lh_$ad.json"
+          done
