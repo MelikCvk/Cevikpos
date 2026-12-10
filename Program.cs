@@ -32,6 +32,7 @@ builder.Services.AddSingleton(yollar);
 builder.Services.AddSingleton<AyarDeposu>();
 builder.Services.AddSingleton<YoneticiDeposu>();
 builder.Services.AddSingleton<GorselYukleyici>();
+builder.Services.AddHostedService<SicakTutma>(); // siteler uykuya düşmesin (ilk açılış gecikmesi)
 
 // Oturum çerezleri uygulama yeniden başlasa da geçerli kalsın
 builder.Services.AddDataProtection()

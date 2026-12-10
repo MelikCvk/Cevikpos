@@ -24,7 +24,7 @@
             </div>
             <div class="alan alan-genis">
                 <label for="Logo">Yeni logo yükle</label>
-                <input type="file" id="Logo" name="Logo" accept="image/png,image/jpeg,image/webp" data-onizleme>
+                <input type="file" id="Logo" name="Logo" accept="image/png,image/jpeg,image/webp" data-onizleme data-kucult="512">
                 <p class="ipucu">PNG, JPG veya WebP, en fazla 2 MB. Kare ya da yatay logo olabilir. Site koyu renkli olduğu için şeffaf arka planlı, açık renkli bir logo en iyi sonucu verir. Sekme simgesi olarak ve güncelleme sırasındaki bekleme sayfasında da kullanılır.</p>
                 <span asp-validation-for="Logo" class="hata"></span>
                 @if (Gorunum.GuvenliGorsel(logo))

@@ -147,7 +147,7 @@
 
                 <div class="alan">
                     <label for="Logo">Logo (isteğe bağlı)</label>
-                    <input type="file" id="Logo" name="Logo" accept="image/png,image/jpeg,image/webp" data-onizleme>
+                    <input type="file" id="Logo" name="Logo" accept="image/png,image/jpeg,image/webp" data-onizleme data-kucult="512">
                     <p class="ipucu">Yüklerseniz ikon yerine görünür. Kare PNG/JPG/WebP, en fazla 2 MB.</p>
                     <span asp-validation-for="Logo" class="hata"></span>
                     @if (Gorunum.GuvenliGorsel(logo))

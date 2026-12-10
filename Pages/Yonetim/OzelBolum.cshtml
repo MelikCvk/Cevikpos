@@ -41,7 +41,7 @@
             }
             <div class="alan">
                 <label for="Gorsel">@(Gorunum.GuvenliGorsel(Model.MevcutGorsel) ? "Görseli değiştir" : "Görsel seç") <small>(PNG, JPG, WebP · en fazla 2 MB)</small></label>
-                <input type="file" id="Gorsel" name="Gorsel" accept="image/png,image/jpeg,image/webp">
+                <input type="file" id="Gorsel" name="Gorsel" accept="image/png,image/jpeg,image/webp" data-kucult="1600">
             </div>
             @if (Gorunum.GuvenliGorsel(Model.MevcutGorsel))
             {
