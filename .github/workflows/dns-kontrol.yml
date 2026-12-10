@@ -36,7 +36,16 @@ jobs:
               curl -s -o /dev/null --compressed -H 'Accept-Encoding: br, gzip' --max-time 90 \
                 -w "  #$i kod=%{http_code} dns=%{time_namelookup} baglanti=%{time_connect} tls=%{time_appconnect} ilk_bayt=%{time_starttransfer} toplam=%{time_total} boyut=%{size_download}\n" "$u"
             done
-            curl -s -D - -o /dev/null -H 'Accept-Encoding: br, gzip' --max-time 60 "$u" | grep -iE '^(content-encoding|cache-control|server|x-powered|content-length|alt-svc):' | sed 's/^/  /'
+            curl -s -D - -o /dev/null -H 'Accept-Encoding: br, gzip' --max-time 60 "$u" | grep -iE '^(content-encoding|cache-control|server|x-powered|content-length|alt-svc|server-timing):' | sed 's/^/  /'
+          done
+      - name: İadeGo sunucu süresi (Server-Timing)
+        run: |
+          for u in https://iadego.cevikpos.com/ https://iadego.cevikpos.com/giris https://iadego.cevikpos.com/robots.txt; do
+            echo "== $u"
+            for i in 1 2 3 4 5 6; do
+              h=$(curl -s -D - -o /dev/null --max-time 60 -w 'X-Olcum: tls=%{time_appconnect} ilk_bayt=%{time_starttransfer}\n' "$u")
+              echo "  #$i $(printf '%s' "$h" | grep -iE '^(server-timing|x-olcum):' | tr -d '\r' | tr '\n' ' ')"
+            done
           done
       - name: Varlık başlıkları (CSS/JS/görsel önbellek ve sıkıştırma)
         run: |
