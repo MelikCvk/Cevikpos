@@ -23,6 +23,16 @@ jobs:
           else
             echo "SONUC: Google doğrulama kaydı henüz görünmüyor"
           fi
+      - name: Alt alan adları (IPv4/IPv6, TLS, HTTP sürümü)
+        run: |
+          for h in iadego.cevikpos.com cevikpos.com qrmenu.cevikpos.com; do
+            echo "== $h"
+            echo "  A:    $(dig +short @8.8.8.8 $h A | tr '\n' ' ')"
+            echo "  AAAA: $(dig +short @8.8.8.8 $h AAAA | tr '\n' ' ')"
+            echo "  CNAME:$(dig +short @8.8.8.8 $h CNAME | tr '\n' ' ')  TTL: $(dig +noall +answer @8.8.8.8 $h A | awk '{print $2}' | head -1)"
+            curl -s -o /dev/null --max-time 20 -w "  http=%{http_version} tls_sure=%{time_appconnect} ilk_bayt=%{time_starttransfer} ip=%{remote_ip}\n" "https://$h/" || echo "  curl hata"
+            echo | timeout 15 openssl s_client -connect "$h:443" -servername "$h" -status 2>/dev/null | grep -E "Protocol|Cipher is|OCSP Response Status|Verify return" | sed 's/^/  /' | head -5
+          done
 
   # Sitelerin dışarıdan hızı: ilk istek (uyku/soğuk başlangıç) ile sonrakiler, sıkıştırma, önbellek ve Lighthouse ölçümü
   hiz:
