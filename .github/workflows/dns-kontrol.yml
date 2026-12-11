@@ -3,6 +3,15 @@ name: DNS kontrol
 
 on:
   workflow_dispatch:
+    inputs:
+      lighthouse:
+        description: 'Yalnızca bu adresleri Lighthouse ile ölç (boşluklu liste; boşsa hepsi)'
+        type: string
+        default: ''
+      tekrar:
+        description: 'Her adres kaç kez ölçülsün'
+        type: number
+        default: 1
   push:
     branches: [main]
     paths: ['.github/workflows/dns-kontrol.yml']
@@ -69,7 +78,9 @@ jobs:
           done
       - name: Lighthouse (mobil)
         run: |
-          for u in https://cevikpos.com/ https://onlinedavetiye.cevikpos.com/ https://qrmenu.cevikpos.com/ornek-kafe https://iadego.cevikpos.com/; do
+          adresler="${{ inputs.lighthouse }}"
+          [ -n "$adresler" ] || adresler="https://cevikpos.com/ https://onlinedavetiye.cevikpos.com/ https://qrmenu.cevikpos.com/ornek-kafe https://iadego.cevikpos.com/"
+          for u in $(for a in $adresler; do for i in $(seq "${{ inputs.tekrar || 1 }}"); do echo "$a"; done; done); do
             ad=$(echo "$u" | sed -E 's#https://##; s#[/.]#_#g')
             npx -y lighthouse@12 "$u" --quiet --only-categories=performance --chrome-flags="--headless=new --no-sandbox" \
               --output=json --output-path="lh_$ad.json" || { echo "$u ölçülemedi"; continue; }
