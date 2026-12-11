@@ -78,3 +78,41 @@ jobs:
             jq -r '.audits["network-requests"].details.items | sort_by(-.transferSize) | .[0:8][] | "    \(.transferSize/1024|floor) KB  \(.resourceType)  \(.url)"' "lh_$ad.json"
             jq -r '[.audits[] | select(.details.type=="opportunity" and (.score // 1) < 0.9)] | .[] | "    FIRSAT: \(.title) \(.displayValue // "")"' "lh_$ad.json"
           done
+
+  # Ana ekrana eklenen uygulamalar: bildirim (manifest), servis çalışanı, simge ve açılış görselleri canlıda erişilebilir mi
+  uygulama:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Uygulama dosyaları
+        run: |
+          hata=0
+          kontrol() { # adres beklenen-tür
+            sonuc=$(curl -s -o /tmp/govde -w '%{http_code} %{content_type}' --max-time 60 "$1")
+            if [ "${sonuc%% *}" = 200 ] && [[ "${sonuc#* }" == $2* ]]; then echo "  tamam  $1"; else echo "::error::$1 → $sonuc"; hata=1; fi
+          }
+          sayfa() { # adres manifest-adresi
+            html=$(curl -s -L --max-time 60 "$1")
+            if grep -q "rel=\"manifest\" href=\"$2" <<<"$html" && [ "$(grep -c apple-touch-startup-image <<<"$html")" = 31 ] && grep -q 'acilis-perde' <<<"$html"; then
+              echo "  tamam  $1 (bildirim, 31 açılış görseli, perde)"
+            else echo "::error::$1 sayfasında uygulama bağlantıları eksik"; hata=1; fi
+          }
+          echo "== QR Menü"
+          sayfa https://qrmenu.cevikpos.com/giris /api/uygulama/panel.webmanifest
+          sayfa https://qrmenu.cevikpos.com/yonetim/giris /api/uygulama/yonetim.webmanifest
+          sayfa https://qrmenu.cevikpos.com/garson/ornek-kafe /api/uygulama/garson.webmanifest
+          for u in https://qrmenu.cevikpos.com/api/uygulama/panel.webmanifest https://qrmenu.cevikpos.com/api/uygulama/yonetim.webmanifest "https://qrmenu.cevikpos.com/api/uygulama/garson.webmanifest?i=ornek-kafe"; do
+            kontrol "$u" application/manifest+json
+            jq -e '.start_url and .icons[2]' /tmp/govde > /dev/null || { echo "::error::$u geçersiz"; hata=1; }
+          done
+          for d in sw.js uygulama/uygulama.js uygulama/uygulama.css uygulama/cevrimdisi.html uygulama/qrmenu-512.png uygulama/garson-maskable.png uygulama/acilis/qrmenu-1179x2556.png uygulama/acilis/garson-2732x2048.png; do
+            kontrol "https://qrmenu.cevikpos.com/$d" ""
+          done
+          for site in onlinedavetiye.cevikpos.com:davetiye cevikpos.com:cevikpos; do
+            h=${site%%:*}; g=${site##*:}; echo "== $h"
+            sayfa "https://$h/yonetim/oturum" /yonetim/uygulama.webmanifest
+            kontrol "https://$h/yonetim/uygulama.webmanifest" application/manifest+json
+            for d in sw.js uygulama/uygulama.js uygulama/uygulama.css uygulama/cevrimdisi.html uygulama/$g-512.png uygulama/$g-maskable.png uygulama/acilis/$g-1179x2556.png; do
+              kontrol "https://$h/$d" ""
+            done
+          done
+          exit $hata

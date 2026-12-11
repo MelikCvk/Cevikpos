@@ -140,6 +140,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
 
+// Ana ekrana eklenen yönetim uygulamasının bildirimi (manifest)
+app.MapGet(Uygulama.ManifestAdresi, () => Results.Text(Uygulama.Manifest(), "application/manifest+json; charset=utf-8"));
+
 // Arama motorları için; adres, sayfadaki canonical bağlantı gibi isteğin geldiği alan adından üretilir
 app.MapGet("/robots.txt", (HttpRequest r) => Results.Text(
     $"User-agent: *\nAllow: /\nDisallow: /yonetim\n\nSitemap: {SiteGorunumu.KokAdres(r)}/sitemap.xml\n",
