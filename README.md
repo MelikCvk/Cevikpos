@@ -1,5 +1,7 @@
 # ÇevikPos tanıtım sitesi (cevikpos.com)
 
+> **Panel ve hata rehberi:** [PANEL-REHBERI.md](PANEL-REHBERI.md) (hangi ekranda ne var, veri nerede, hata çıkınca hangi dosyaya bakılır)
+
 ASP.NET Core 10 (Razor Pages). Ek NuGet paketi ve veritabanı yok; ayarlar JSON dosyasında tutulur.
 
 - **Ana sayfa** `/`: ayarlardan sunucuda üretilir.
