@@ -15,6 +15,7 @@ public sealed class SicakTutma(IConfiguration ayar, IHostEnvironment ortam, ILog
         "https://onlinedavetiye.cevikpos.com/",
         "https://qrmenu.cevikpos.com/",
         "https://iadego.cevikpos.com/",
+        "https://melikcvk.com/", // kişisel CV sitesi (ölçülen ilk açılış: 17 sn)
     ];
 
     // IIS'in varsayılan boşta bekleme süresi 20 dk, bazı Plesk kurulumlarında 5 dk; 4 dk ikisinin de altında
