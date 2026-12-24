@@ -25,7 +25,7 @@
         ["itemListElement"] = new object[]
         {
             new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = "Ana sayfa", ["item"] = kok + "/" },
-            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = b.UrunlerEtiket, ["item"] = kok + "/#urunler" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = b.UrunlerEtiket, ["item"] = kok + "/urunler" },
             new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 3, ["name"] = u.Ad, ["item"] = kok + "/urunler/" + u.Id }
         }
     })
@@ -52,7 +52,7 @@
     </div>
     <div class="kap">
         <nav class="yol-izi" aria-label="Konumunuz">
-            <a href="/">Ana sayfa</a><span aria-hidden="true">/</span><a href="/#urunler">@b.UrunlerEtiket</a><span aria-hidden="true">/</span><span aria-current="page">@u.Ad</span>
+            <a href="/">Ana sayfa</a><span aria-hidden="true">/</span><a href="/urunler">@b.UrunlerEtiket</a><span aria-hidden="true">/</span><span aria-current="page">@u.Ad</span>
         </nav>
         <div class="urun-sayfa-ust">
             @if (Gorunum.GuvenliGorsel(u.LogoYolu))

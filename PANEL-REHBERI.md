@@ -80,6 +80,7 @@ Sıralama soldaki menüyle aynıdır (menü: `Pages/Shared/_YonetimDuzeni.cshtml
 |---|---|---|---|
 | `/` | Ana sayfa | `Pages/Index.cshtml` | Giriş, Ürünler, Bölümler, Düzen |
 | `/web-cozumleri` | Hizmetler | `Pages/WebCozumleri.cshtml` | Web çözümleri |
+| `/urunler` | Ürünlerimiz: bütün ürünlerin detayı | `Pages/Urunler.cshtml` | Ürünler |
 | `/urunler/{id}` | Ürün tanıtımı | `Pages/UrunSayfasi.cshtml` | Ürünler |
 | `/blog`, `/blog/{kod}` | Blog | `Pages/Blog.cshtml`, `Pages/BlogYazisi.cshtml` | Blog |
 | `/kvkk`, `/gizlilik` | Yasal metinler | `Pages/Kvkk.cshtml`, `Pages/Gizlilik.cshtml` | İletişim (sorumlu bilgisi) |

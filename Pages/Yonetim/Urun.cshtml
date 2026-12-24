@@ -91,11 +91,7 @@
                 <h2>Görünüm</h2>
                 @{ var canliOn = Model.Form.Durum == UrunDurumu.Canli && Gorunum.GecerliAdres(Model.Form.Adres); }
                 <div class="onizleme-kart@(canliOn ? " onizleme-canli" : "")" style="@Gorunum.RenkStili(Model.Form.Renk1, Model.Form.Renk2)" data-onizleme-kart aria-label="Sitedeki kartın önizlemesi">
-                    <div class="onizleme-cubuk">
-                        <span class="onizleme-noktalar" aria-hidden="true"><i></i><i></i><i></i></span>
-                        <span class="onizleme-adres" data-onizleme-adres>@(canliOn ? Gorunum.AlanAdi(Model.Form.Adres) : "geliştiriliyor…")</span>
-                    </div>
-                    <div class="onizleme-ekran">
+                    <div class="onizleme-bas">
                         <span class="onizleme-ikon@(Gorunum.GuvenliGorsel(logo) ? " onizleme-ikon-logo" : "")" data-onizleme-ikon data-logo="@(Gorunum.GuvenliGorsel(logo) ? logo : null)">
                             @if (Gorunum.GuvenliGorsel(logo))
                             {
@@ -107,13 +103,12 @@
                             }
                         </span>
                         <b data-onizleme-ad>@(string.IsNullOrWhiteSpace(Model.Form.Ad) ? "Ürün adı" : Model.Form.Ad)</b>
-                        <small data-onizleme-kisa>@Model.Form.Kisa</small>
-                    </div>
-                    <div class="onizleme-alt">
                         <span class="onizleme-durum" data-onizleme-durum>@(canliOn ? "● Canlı" : "● Yakında")</span>
                     </div>
+                    <small data-onizleme-kisa>@Model.Form.Kisa</small>
+                    <span class="onizleme-adres" data-onizleme-adres>@(canliOn ? Gorunum.AlanAdi(Model.Form.Adres) : "geliştiriliyor…")</span>
                 </div>
-                <p class="ipucu onizleme-not">Sitedeki kartın üst kısmı böyle görünür.</p>
+                <p class="ipucu onizleme-not">Ana sayfada sade kart görünür; açıklama ve özellikler Ürünlerimiz sayfasında çıkar.</p>
 
                 <fieldset class="alan">
                     <legend>Renk</legend>

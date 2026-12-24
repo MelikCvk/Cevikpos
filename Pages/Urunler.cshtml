@@ -1,0 +1,110 @@
+@page "/urunler"
+@model UrunlerModel
+@{
+    Layout = "_Site";
+    var site = Model.Site;
+    var b = site.Ayarlar.Bolumler;
+    var kok = SiteGorunumu.KokAdres(HttpContext.Request);
+    ViewData["Yol"] = "/urunler";
+    ViewData["Baslik"] = b.UrunlerEtiket + ": " + string.Join(", ", site.Urunler.Take(4).Select(u => u.Ad)) + " | " + site.MarkaDuz;
+    ViewData["Aciklama"] = string.Join(", ", site.Urunler.Select(u => string.IsNullOrWhiteSpace(u.Kisa) ? u.Ad : u.Ad + " (" + u.Kisa + ")")) + ". Ne işe yaradıklarını ve kimler için olduklarını inceleyin.";
+    var ok = Ikonlar.Sabit(Ikonlar.OkYolu);
+    var wa = Ikonlar.Sabit(Ikonlar.WhatsappYolu);
+    var tik = Ikonlar.Sabit(Ikonlar.TikYolu);
+}
+@section Sema {
+    @SiteGorunumu.Sema(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BreadcrumbList",
+        ["itemListElement"] = new object[]
+        {
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = "Ana sayfa", ["item"] = kok + "/" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = b.UrunlerEtiket, ["item"] = kok + "/urunler" }
+        }
+    })
+    @SiteGorunumu.Sema(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "ItemList",
+        ["itemListElement"] = site.Urunler.Select((u, i) => new Dictionary<string, object>
+        {
+            ["@type"] = "ListItem", ["position"] = i + 1, ["name"] = u.Ad, ["url"] = kok + "/urunler/" + u.Id
+        }).ToList()
+    })
+}
+
+<section class="giris sayfa-giris">
+    <div class="giris-zemin" aria-hidden="true">
+        <span class="aurora aurora-1"></span><span class="aurora aurora-2"></span><span class="izgara"></span>
+    </div>
+    <div class="kap">
+        <nav class="yol-izi" aria-label="Konumunuz">
+            <a href="/">Ana sayfa</a><span aria-hidden="true">/</span><span aria-current="page">@b.UrunlerEtiket</span>
+        </nav>
+        <h1>@b.UrunlerEtiket</h1>
+        <p class="giris-alt">Hangi uygulama ne işe yarar, kimler için uygun? İnceleyin, size uyanı hemen açın.</p>
+    </div>
+</section>
+
+<section class="bolum">
+    <div class="kap tanitimlar">
+        @foreach (var u in site.Urunler)
+        {
+            var ozellikler = u.Ozellikler.Where(o => !string.IsNullOrWhiteSpace(o)).ToList();
+            var bilgi = Gorunum.BilgiAdresi(site.Ayarlar.Iletisim, u);
+            <article class="tanitim" id="@u.Id" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)">
+                <div>
+                    <div class="tanitim-bas">
+                        @if (Gorunum.GuvenliGorsel(u.LogoYolu))
+                        {
+                            <span class="urun-ikon urun-ikon-logo"><img src="@u.LogoYolu" alt="" width="96" height="96" loading="lazy"></span>
+                        }
+                        else
+                        {
+                            <span class="urun-ikon">@Ikonlar.Svg(u.Ikon)</span>
+                        }
+                        <div>
+                            <h2><a href="/urunler/@u.Id">@u.Ad</a></h2>
+                            @if (!string.IsNullOrWhiteSpace(u.Kisa))
+                            {
+                                <p class="tanitim-kisa">@u.Kisa</p>
+                            }
+                        </div>
+                        @if (!u.CanliMi)
+                        {
+                            <span class="durum"><span class="durum-nokta"></span>Yakında</span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(u.Aciklama))
+                    {
+                        <p class="tanitim-aciklama">@u.Aciklama</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(u.Kimin))
+                    {
+                        <p class="tanitim-kimin"><b>Kimler için:</b> @u.Kimin</p>
+                    }
+                    <div class="tanitim-dugmeler">
+                        @if (u.CanliMi)
+                        {
+                            <a class="dugme dugme-renkli" href="@u.Adres" rel="noopener"><span class="gizli-metin">@u.Ad: </span>@b.CanliDugme @ok</a>
+                        }
+                        @if (bilgi is not null)
+                        {
+                            <a class="dugme dugme-cam" href="@bilgi" rel="noopener"><span class="gizli-metin">@u.Ad: </span>@wa Bilgi alın</a>
+                        }
+                    </div>
+                </div>
+                @if (ozellikler.Count > 0)
+                {
+                    <ul class="ozellikler">
+                        @foreach (var o in ozellikler)
+                        {
+                            <li><span class="tik">@tik</span>@o</li>
+                        }
+                    </ul>
+                }
+            </article>
+        }
+    </div>
+</section>

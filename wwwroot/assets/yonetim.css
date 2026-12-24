@@ -220,39 +220,22 @@ input[type="file"] { padding: 10px; border: 1px dashed #c7cbe0; border-radius: 1
 .secenek b { display: block; }
 .secenek small { color: var(--soluk); }
 
-/* Ürün kartı önizlemesi: sitedeki koyu "uygulama penceresi" kartının aynısı */
+/* Ürün kartı önizlemesi: ana sayfadaki sade kart */
 .onizleme-kart {
     --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
-    overflow: hidden; margin-bottom: 8px; padding: 10px; border-radius: 20px; color: #fff;
-    background: #0b0f26; box-shadow: 0 22px 44px -26px rgba(6, 8, 24, .9), inset 0 0 0 1px rgba(148, 163, 255, .16);
+    display: grid; gap: 12px; margin-bottom: 8px; padding: 20px; border-radius: 18px; background: #121317; color: #fff;
 }
-.onizleme-cubuk { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 12px 12px 0 0; background: #121739; }
-.onizleme-noktalar { display: flex; gap: 6px; flex: none; }
-.onizleme-noktalar i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; }
-.onizleme-noktalar i:nth-child(2) { background: #febc2e; }
-.onizleme-noktalar i:nth-child(3) { background: #28c840; }
-.onizleme-adres {
-    flex: 1; min-width: 0; margin-right: 37px; padding: 2px 8px; border-radius: 6px; text-align: center;
-    background: rgba(255, 255, 255, .06); color: rgba(214, 220, 255, .6); font: 11px var(--mono);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.onizleme-ekran {
-    position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
-    min-height: 150px; padding: 18px; border-radius: 0 0 12px 12px;
-    background:
-        radial-gradient(110% 120% at 100% 0%, color-mix(in srgb, var(--c1) 55%, transparent), transparent 60%),
-        linear-gradient(135deg, color-mix(in srgb, var(--c2) 72%, #060818), #0b0f26);
-}
+.onizleme-bas { display: flex; align-items: center; gap: 12px; }
+.onizleme-bas b { flex: 1; min-width: 0; font-size: 19px; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+.onizleme-kart small { font-size: 14px; color: rgba(255, 255, 255, .75); }
+.onizleme-adres { font: 12px var(--mono); color: rgba(255, 255, 255, .55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .onizleme-ikon {
-    display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 12px; border-radius: 14px; overflow: hidden;
+    display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 12px; overflow: hidden;
     background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
 }
 .onizleme-ikon svg { width: 25px; height: 25px; }
-.onizleme-ikon-logo, .onizleme-ikon:has(img) { background: #fff; padding: 4px; }
-.onizleme-ikon img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
-.onizleme-ekran b { font-size: 20px; letter-spacing: -.02em; line-height: 1.2; }
-.onizleme-ekran small { margin-top: 2px; font: 12px var(--mono); color: rgba(255, 255, 255, .8); }
-.onizleme-alt { padding: 12px 6px 4px; }
+.onizleme-ikon-logo, .onizleme-ikon:has(img) { background: #fff; }
+.onizleme-ikon img { width: 100%; height: 100%; object-fit: contain; }
 .onizleme-durum {
     display: inline-flex; padding: 3px 10px; border-radius: 999px; font: 600 11.5px var(--mono);
     color: #fdba74; background: rgba(251, 146, 60, .1); box-shadow: inset 0 0 0 1px rgba(251, 146, 60, .35);
