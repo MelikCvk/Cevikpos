@@ -60,29 +60,39 @@ public sealed class AyarDeposu
         _ayarlar.Duzen ??= new();
         _ayarlar.Duzen.Onar(); // eski dosyalarda bölüm sırası yok: varsayılan kurulur
         BakimSayfasiniYaz(_ayarlar);
-        YeniUrunleriEkle();
+        UrunleriGuncelle();
     }
 
+    private const int UrunSurumu = 2;
+
     /// <summary>
-    /// Sonradan çıkan ürünleri kayıtlı siteye bir kez ekler (App_Data/urun-surumu.txt ile işaretlenir). Mevcut ürünlere
-    /// dokunmaz; panelden eklenmişse atlar, sonradan silinirse geri getirmez.
+    /// Kayıtlı sitenin ürünlerini bir kez günceller; yapılan son adım App_Data/urun-surumu.txt'de durur.
+    /// 1: Rendy ve FirmaRadar eklenir (varsa atlanır, sonradan silinirse geri gelmez).
+    /// 2: Logosu olmayan QR Menü, Davetiye ve ÇevikPOS kendi logosunu alır (panelden yüklenmiş logoya dokunulmaz).
     /// </summary>
-    private void YeniUrunleriEkle()
+    private void UrunleriGuncelle()
     {
         var isaret = Path.Combine(_yollar.Kok, "urun-surumu.txt");
-        if (File.Exists(isaret)) return;
         try
         {
+            var surum = File.Exists(isaret) && int.TryParse(File.ReadAllText(isaret).Trim(), out var n) ? n : 0;
+            if (surum >= UrunSurumu) return;
             if (File.Exists(_yollar.AyarDosyasi))
             {
                 // Dosya bozuksa bellekte varsayılanlar vardır; üzerine yazılmaz, sonraki açılışta yeniden denenir
                 if (DosyadanOku() is null) return;
-                var yeniler = Urun.SonradanEklenenler().Where(y => !_ayarlar.Urunler.Any(u => AyniUrun(u, y))).ToList();
-                if (yeniler.Count > 0) Guncelle(a => a.Urunler.AddRange(yeniler));
+                Guncelle(a =>
+                {
+                    if (surum < 1)
+                        a.Urunler.AddRange(Urun.SonradanEklenenler().Where(y => !a.Urunler.Any(u => AyniUrun(u, y))));
+                    foreach (var v in Urun.Varsayilanlar())
+                        if (a.Urunler.FirstOrDefault(u => u.Id == v.Id) is { } u && string.IsNullOrWhiteSpace(u.LogoYolu))
+                            u.LogoYolu = v.LogoYolu;
+                });
             }
-            File.WriteAllText(isaret, "1");
+            File.WriteAllText(isaret, UrunSurumu.ToString());
         }
-        catch (Exception ex) { _log.LogWarning(ex, "Yeni ürünler eklenemedi; sonraki açılışta yeniden denenecek."); }
+        catch (Exception ex) { _log.LogWarning(ex, "Ürünler güncellenemedi; sonraki açılışta yeniden denenecek."); }
     }
 
     private static bool AyniUrun(Urun a, Urun b) =>

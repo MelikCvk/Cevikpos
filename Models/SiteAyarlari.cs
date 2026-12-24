@@ -141,7 +141,7 @@ public class Urun
             Kimin = "Restoran, kafe ve oteller",
             Aciklama = "Misafiriniz masadaki QR kodu okutur, menünüz telefonunda açılır. Ürünleri ve fiyatları anında güncelleyin; baskı masrafına son.",
             Ozellikler = ["Fotoğraflı, kategorili menü", "Fiyatları anında güncelleme", "Uygulama indirmeden açılır"],
-            Renk1 = "#fbbf24", Renk2 = "#ea580c", Ikon = "qr"
+            Renk1 = "#fbbf24", Renk2 = "#ea580c", Ikon = "qr", LogoYolu = "/img/qrmenu.png"
         },
         new()
         {
@@ -149,7 +149,7 @@ public class Urun
             Kimin = "Düğün, nişan, kına ve özel günler",
             Aciklama = "Özel gününüz için şık bir davetiye sayfası hazırlayın, linki WhatsApp'tan paylaşın, katılım yanıtlarını tek ekranda toplayın.",
             Ozellikler = ["Size özel tasarım ve fotoğraf", "Konum, tarih ve geri sayım", "Katılım (LCV) takibi"],
-            Renk1 = "#fb7185", Renk2 = "#c026d3", Ikon = "davetiye"
+            Renk1 = "#fb7185", Renk2 = "#c026d3", Ikon = "davetiye", LogoYolu = "/img/davetiye.png"
         },
         new()
         {
@@ -157,12 +157,12 @@ public class Urun
             Kimin = "Perakende, restoran ve kafeler",
             Aciklama = "Kasada hızlı satış, stok ve şube yönetimi tek yazılımda. İnternet kesilse de satış sürer, bağlantı gelince veriler buluta aktarılır.",
             Ozellikler = ["Hızlı satış ekranı", "İnternetsiz çalışma, bulut eşitleme", "Çok şube, tek merkezden yönetim"],
-            Renk1 = "#38bdf8", Renk2 = "#4f46e5", Ikon = "pos"
+            Renk1 = "#38bdf8", Renk2 = "#4f46e5", Ikon = "pos", LogoYolu = "/img/cevikpos.png"
         },
         .. SonradanEklenenler()
     ];
 
-    /// <summary>İlk kurulumdan sonra çıkan ürünler; kayıtlı siteye bir kez eklenir (bkz. AyarDeposu.YeniUrunleriEkle).</summary>
+    /// <summary>İlk kurulumdan sonra çıkan ürünler; kayıtlı siteye bir kez eklenir (bkz. AyarDeposu.UrunleriGuncelle).</summary>
     public static List<Urun> SonradanEklenenler() =>
     [
         new()

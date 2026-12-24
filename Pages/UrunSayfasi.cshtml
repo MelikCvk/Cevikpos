@@ -129,7 +129,14 @@
                 {
                     <li style="@Gorunum.RenkStili(d.Renk1, d.Renk2)" data-gorun>
                         <a href="/urunler/@d.Id">
-                            <span class="urun-ikon">@Ikonlar.Svg(d.Ikon)</span>
+                            @if (Gorunum.GuvenliGorsel(d.LogoYolu))
+                            {
+                                <span class="urun-ikon urun-ikon-logo"><img src="@d.LogoYolu" alt="" width="96" height="96" loading="lazy"></span>
+                            }
+                            else
+                            {
+                                <span class="urun-ikon">@Ikonlar.Svg(d.Ikon)</span>
+                            }
                             <span><b>@d.Ad</b><small>@d.Kisa</small></span>@ok
                         </a>
                     </li>
