@@ -116,6 +116,7 @@ Git'te yoktur, yayın bu klasöre dokunmaz. **Silinirse sitenin içeriği varsay
 | `yuklenen/` | Logo ve görseller |
 | `yonetici.json` | Yönetici hesabı (şifre özet olarak durur, okunamaz) |
 | `kurulum-kodu.txt` | Yalnızca hesap yokken oluşur |
+| `urun-surumu.txt` | Rendy ve FirmaRadar'ın ürünlere bir kez eklendiğini gösteren işaret |
 | `anahtarlar/` | Oturum anahtarları. Silinirse yeniden giriş gerekir |
 | `bakim.htm` | Yayın sırasında görünen güncelleme ekranı |
 

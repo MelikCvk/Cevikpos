@@ -158,6 +158,30 @@ public class Urun
             Aciklama = "Kasada hızlı satış, stok ve şube yönetimi tek yazılımda. İnternet kesilse de satış sürer, bağlantı gelince veriler buluta aktarılır.",
             Ozellikler = ["Hızlı satış ekranı", "İnternetsiz çalışma, bulut eşitleme", "Çok şube, tek merkezden yönetim"],
             Renk1 = "#38bdf8", Renk2 = "#4f46e5", Ikon = "pos"
+        },
+        .. SonradanEklenenler()
+    ];
+
+    /// <summary>İlk kurulumdan sonra çıkan ürünler; kayıtlı siteye bir kez eklenir (bkz. AyarDeposu.YeniUrunleriEkle).</summary>
+    public static List<Urun> SonradanEklenenler() =>
+    [
+        new()
+        {
+            Id = "rendy", Ad = "Rendy", Kisa = "Randevu ve işletme yönetimi",
+            Kimin = "Kuaför, güzellik merkezi, klinik ve stüdyolar",
+            Aciklama = "Müşteriniz boş saatleri görür, uygulama indirmeden randevusunu kendisi alır. Takvim, hatırlatma, kasa, müşteri ve personel yönetimi tek panelde.",
+            Ozellikler = ["7/24 açık online randevu sayfası", "Randevu hatırlatmaları", "Kasa, müşteri ve personel yönetimi"],
+            Adres = "https://rendy.com.tr", Durum = UrunDurumu.Canli,
+            Renk1 = "#14b8a6", Renk2 = "#0f766e", Ikon = "takvim", LogoYolu = "/img/rendy.svg"
+        },
+        new()
+        {
+            Id = "firmaradar", Ad = "FirmaRadar", Kisa = "Yeni müşteri bulma ve satış takibi",
+            Kimin = "Satış ekipleri, ajanslar ve toptancılar",
+            Aciklama = "İl, ilçe ve sektör seçin; firmalar telefonu, sitesi ve bulunabilen e-postasıyla listenize gelsin. Mail ve SMS'i aynı panelden gönderin, satışı takip edin.",
+            Ozellikler = ["276 hazır sektörle firma arama", "Tek panelden mail ve SMS", "Satış takibi ve Excel'e aktarma"],
+            Adres = "https://firmaradar.cevikpos.com", Durum = UrunDurumu.Canli,
+            Renk1 = "#34d399", Renk2 = "#1f2937", Ikon = "arama", LogoYolu = "/img/firmaradar.svg"
         }
     ];
 }

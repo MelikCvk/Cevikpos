@@ -60,7 +60,35 @@ public sealed class AyarDeposu
         _ayarlar.Duzen ??= new();
         _ayarlar.Duzen.Onar(); // eski dosyalarda bölüm sırası yok: varsayılan kurulur
         BakimSayfasiniYaz(_ayarlar);
+        YeniUrunleriEkle();
     }
+
+    /// <summary>
+    /// Sonradan çıkan ürünleri kayıtlı siteye bir kez ekler (App_Data/urun-surumu.txt ile işaretlenir). Mevcut ürünlere
+    /// dokunmaz; panelden eklenmişse atlar, sonradan silinirse geri getirmez.
+    /// </summary>
+    private void YeniUrunleriEkle()
+    {
+        var isaret = Path.Combine(_yollar.Kok, "urun-surumu.txt");
+        if (File.Exists(isaret)) return;
+        try
+        {
+            if (File.Exists(_yollar.AyarDosyasi))
+            {
+                // Dosya bozuksa bellekte varsayılanlar vardır; üzerine yazılmaz, sonraki açılışta yeniden denenir
+                if (DosyadanOku() is null) return;
+                var yeniler = Urun.SonradanEklenenler().Where(y => !_ayarlar.Urunler.Any(u => AyniUrun(u, y))).ToList();
+                if (yeniler.Count > 0) Guncelle(a => a.Urunler.AddRange(yeniler));
+            }
+            File.WriteAllText(isaret, "1");
+        }
+        catch (Exception ex) { _log.LogWarning(ex, "Yeni ürünler eklenemedi; sonraki açılışta yeniden denenecek."); }
+    }
+
+    private static bool AyniUrun(Urun a, Urun b) =>
+        a.Id == b.Id
+        || string.Equals(a.Ad.Replace(" ", ""), b.Ad, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(a.Adres.TrimEnd('/'), b.Adres, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Hiç değiştirilmemiş eski varsayılan SEO metinlerini yenileriyle değiştirir (yalnızca bellekte; ilk kayıtta dosyaya yazılır).
