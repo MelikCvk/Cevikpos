@@ -198,7 +198,7 @@
     void B_urunler()
     {
             <section class="bolum" id="urunler">
-                <div class="kap">
+                <div class="kap urunler-kap">
                     <div class="baslik-blok">
                         @{ Etiket(No(), b.UrunlerEtiket); }
                         <h2>@Gorunum.Vurgula(b.UrunlerBaslik)</h2>
@@ -214,13 +214,15 @@
                             <article class="urun isik" id="urun-@u.Id" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)" data-gorun>
                                 <div class="urun-bas">
                                     @{ Gorsel(u, "urun-ikon"); }
-                                    <h3>@u.Ad</h3>
+                                    <div class="urun-adlar">
+                                        <h3>@u.Ad</h3>
+                                        @if (!string.IsNullOrWhiteSpace(u.Kisa))
+                                        {
+                                            <p class="urun-kisa">@u.Kisa</p>
+                                        }
+                                    </div>
                                     @if (!u.CanliMi) { Durum(u); }
                                 </div>
-                                @if (!string.IsNullOrWhiteSpace(u.Kisa))
-                                {
-                                    <p class="urun-kisa">@u.Kisa</p>
-                                }
                                 <div class="urun-alt">
                                     @if (u.CanliMi)
                                     {

@@ -47,54 +47,42 @@
     </div>
 </section>
 
-<section class="bolum">
+<section class="bolum bolum-tanitim">
     <div class="kap tanitimlar">
         @foreach (var u in site.Urunler)
         {
             var ozellikler = u.Ozellikler.Where(o => !string.IsNullOrWhiteSpace(o)).ToList();
             var bilgi = Gorunum.BilgiAdresi(site.Ayarlar.Iletisim, u);
             <article class="tanitim" id="@u.Id" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)">
-                <div>
-                    <div class="tanitim-bas">
-                        @if (Gorunum.GuvenliGorsel(u.LogoYolu))
+                <div class="tanitim-bas">
+                    @if (Gorunum.GuvenliGorsel(u.LogoYolu))
+                    {
+                        <span class="urun-ikon urun-ikon-logo"><img src="@u.LogoYolu" alt="" width="96" height="96" loading="lazy"></span>
+                    }
+                    else
+                    {
+                        <span class="urun-ikon">@Ikonlar.Svg(u.Ikon)</span>
+                    }
+                    <div>
+                        <h2><a href="/urunler/@u.Id">@u.Ad</a></h2>
+                        @if (!string.IsNullOrWhiteSpace(u.Kisa))
                         {
-                            <span class="urun-ikon urun-ikon-logo"><img src="@u.LogoYolu" alt="" width="96" height="96" loading="lazy"></span>
-                        }
-                        else
-                        {
-                            <span class="urun-ikon">@Ikonlar.Svg(u.Ikon)</span>
-                        }
-                        <div>
-                            <h2><a href="/urunler/@u.Id">@u.Ad</a></h2>
-                            @if (!string.IsNullOrWhiteSpace(u.Kisa))
-                            {
-                                <p class="tanitim-kisa">@u.Kisa</p>
-                            }
-                        </div>
-                        @if (!u.CanliMi)
-                        {
-                            <span class="durum"><span class="durum-nokta"></span>Yakında</span>
+                            <p class="tanitim-kisa">@u.Kisa</p>
                         }
                     </div>
-                    @if (!string.IsNullOrWhiteSpace(u.Aciklama))
+                    @if (!u.CanliMi)
                     {
-                        <p class="tanitim-aciklama">@u.Aciklama</p>
+                        <span class="durum"><span class="durum-nokta"></span>Yakında</span>
                     }
-                    @if (!string.IsNullOrWhiteSpace(u.Kimin))
-                    {
-                        <p class="tanitim-kimin"><b>Kimler için:</b> @u.Kimin</p>
-                    }
-                    <div class="tanitim-dugmeler">
-                        @if (u.CanliMi)
-                        {
-                            <a class="dugme dugme-renkli" href="@u.Adres" rel="noopener"><span class="gizli-metin">@u.Ad: </span>@b.CanliDugme @ok</a>
-                        }
-                        @if (bilgi is not null)
-                        {
-                            <a class="dugme dugme-cam" href="@bilgi" rel="noopener"><span class="gizli-metin">@u.Ad: </span>@wa Bilgi alın</a>
-                        }
-                    </div>
                 </div>
+                @if (!string.IsNullOrWhiteSpace(u.Aciklama))
+                {
+                    <p class="tanitim-aciklama">@u.Aciklama</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(u.Kimin))
+                {
+                    <p class="tanitim-kimin"><b>Kimler için:</b> @u.Kimin</p>
+                }
                 @if (ozellikler.Count > 0)
                 {
                     <ul class="ozellikler">
@@ -104,6 +92,16 @@
                         }
                     </ul>
                 }
+                <div class="tanitim-dugmeler">
+                    @if (u.CanliMi)
+                    {
+                        <a class="dugme dugme-renkli" href="@u.Adres" rel="noopener"><span class="gizli-metin">@u.Ad: </span>@b.CanliDugme @ok</a>
+                    }
+                    @if (bilgi is not null)
+                    {
+                        <a class="dugme dugme-cam" href="@bilgi" rel="noopener"><span class="gizli-metin">@u.Ad: </span>@wa Bilgi alın</a>
+                    }
+                </div>
             </article>
         }
     </div>
