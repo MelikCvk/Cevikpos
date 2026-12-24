@@ -351,6 +351,13 @@ public class IletisimAyarlari
     [Display(Name = "Adres"), StringLength(200)]
     public string Adres { get; set; } = "";
 
+    /// <summary>Tam adres ya da yalnızca hesap adı ("@cevikpos"). Eski kayıtlarda bu alan yoksa buradaki değer kullanılır; panelde boşaltılırsa boş kalır.</summary>
+    [Display(Name = "Instagram"), StringLength(200)]
+    public string Instagram { get; set; } = "https://www.instagram.com/cevikpos";
+
+    [Display(Name = "LinkedIn"), StringLength(200)]
+    public string Linkedin { get; set; } = "https://www.linkedin.com/in/melikcvk";
+
     /// <summary>KVKK metinlerindeki veri sorumlusu (şirket yoksa işletme sahibinin adı soyadı).</summary>
     [Display(Name = "Veri sorumlusu"), StringLength(120)]
     public string VeriSorumlusu { get; set; } = VarsayilanVeriSorumlusu;

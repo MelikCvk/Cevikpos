@@ -62,6 +62,21 @@ public static partial class Gorunum
                ?? (string.IsNullOrWhiteSpace(il.Eposta) ? null : "mailto:" + il.Eposta + "?subject=" + Uri.EscapeDataString(u.Ad));
     }
 
+    /// <summary>"@cevikpos" ya da "instagram.com/cevikpos?igsh=…" → "https://www.instagram.com/cevikpos". Başka siteye giden adres null döner.</summary>
+    public static string? InstagramAdresi(string? deger)
+    {
+        var m = InstagramDeseni().Match((deger ?? "").Trim());
+        return m.Success ? "https://www.instagram.com/" + m.Groups[1].Value : null;
+    }
+
+    /// <summary>"melikcvk" ya da linkedin.com/in/… , /company/… adresi → tam adres. Başka siteye giden adres null döner.</summary>
+    public static string? LinkedinAdresi(string? deger)
+    {
+        var m = LinkedinDeseni().Match((deger ?? "").Trim());
+        if (!m.Success) return null;
+        return "https://www.linkedin.com/" + (m.Groups[1].Success ? m.Groups[1].Value.ToLowerInvariant() : "in") + "/" + m.Groups[2].Value;
+    }
+
     public static string AlanAdi(string? adres) =>
         Uri.TryCreate(adres, UriKind.Absolute, out var u) ? u.Host : adres ?? "";
 
@@ -90,6 +105,12 @@ public static partial class Gorunum
         s = Regex.Replace(s, "[^a-z0-9]+", "-").Trim('-');
         return s.Length > 40 ? s[..40].Trim('-') : s;
     }
+
+    [GeneratedRegex(@"^(?:@|(?:https?://)?(?:www\.|m\.)?instagram\.com/)?([A-Za-z0-9._]{1,30})/?(?:[?#]\S*)?$", RegexOptions.IgnoreCase)]
+    private static partial Regex InstagramDeseni();
+
+    [GeneratedRegex(@"^(?:@|(?:https?://)?(?:[a-z]{2,3}\.)?linkedin\.com/(in|company)/)?([\p{L}0-9%_-]{2,100})/?(?:[?#]\S*)?$", RegexOptions.IgnoreCase)]
+    private static partial Regex LinkedinDeseni();
 
     [GeneratedRegex("^#[0-9a-fA-F]{6}$")]
     private static partial Regex RenkDeseni();

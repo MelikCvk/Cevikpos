@@ -635,6 +635,8 @@ svg:not(.marka-isaret) {
 .kanal:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 214, 186, .4); transform: translateY(-2px); }
 .kanal-ikon { width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); }
 .kanal-whatsapp .kanal-ikon { background: #22c55e; }
+.kanal-instagram .kanal-ikon { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+.kanal-linkedin .kanal-ikon { background: #0a66c2; }
 .kanal-ikon svg { width: 21px; height: 21px; }
 .kanal-metin { flex: 1; min-width: 0; }
 .kanal-metin b { display: block; font-size: 15px; }

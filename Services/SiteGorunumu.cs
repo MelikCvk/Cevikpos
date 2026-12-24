@@ -38,6 +38,10 @@ public sealed class SiteGorunumu
             kanallar.Add(new("telefon", "Telefon", il.Telefon, il.Telefon, tel, Ikonlar.TelefonYolu));
         if (!string.IsNullOrWhiteSpace(il.Eposta))
             kanallar.Add(new("eposta", "E-posta", il.Eposta, il.Eposta, "mailto:" + il.Eposta, Ikonlar.EpostaYolu));
+        if (Gorunum.InstagramAdresi(il.Instagram) is { } ig)
+            kanallar.Add(new("instagram", "Instagram", "@" + ig[(ig.LastIndexOf('/') + 1)..], "Instagram", ig, Ikonlar.InstagramYolu));
+        if (Gorunum.LinkedinAdresi(il.Linkedin) is { } li)
+            kanallar.Add(new("linkedin", "LinkedIn", Uri.UnescapeDataString(li[(li.LastIndexOf('/') + 1)..]), "LinkedIn", li, Ikonlar.LinkedinYolu));
         if (!string.IsNullOrWhiteSpace(il.Adres))
             kanallar.Add(new("adres", "Adres", il.Adres, il.Adres,
                 "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(il.Adres), Ikonlar.AdresYolu));
