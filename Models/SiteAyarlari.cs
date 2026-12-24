@@ -356,7 +356,7 @@ public class IletisimAyarlari
     public string Instagram { get; set; } = "https://www.instagram.com/cevikpos";
 
     [Display(Name = "LinkedIn"), StringLength(200)]
-    public string Linkedin { get; set; } = "https://www.linkedin.com/in/melikcvk";
+    public string Linkedin { get; set; } = "";
 
     /// <summary>KVKK metinlerindeki veri sorumlusu (şirket yoksa işletme sahibinin adı soyadı).</summary>
     [Display(Name = "Veri sorumlusu"), StringLength(120)]
