@@ -75,8 +75,7 @@ public class Proje
     [
         new()
         {
-            // Müşteri onayı gelene kadar gizli; panelden "Göster" ile açılır
-            Id = "kuantum-guvenlik", Ad = "Kuantum Güvenlik", Tur = "E-ticaret sitesi", Gorunur = false,
+            Id = "kuantum-guvenlik", Ad = "Kuantum Güvenlik", Tur = "E-ticaret sitesi",
             Baslik = "Kamera mağazası *ve keşif* tek sitede",
             Metin = "Kamera ve alarm satışı, sepet, sipariş takibi ve ücretsiz keşif talebi.",
             Adres = "https://kuantumguvenlik.cevikpos.com", Tema = "isik", Genis = true,
