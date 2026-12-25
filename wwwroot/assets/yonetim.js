@@ -44,13 +44,15 @@
     // dosya ~50-200 KB olur, site hızlı açılır. Saydamlık korunur (WebP). Desteklemeyen tarayıcıda ya da
     // küçültme dosyayı büyütürse dosya olduğu gibi gider; sunucu sınırı yine denetler.
     var blobYap = function (c, tur, kalite) { return new Promise(function (r) { c.toBlob(r, tur, kalite); }); };
-    function kucult(dosya, enBuyuk) {
+    // enGenislik verilirse (uzun ekran görüntüleri) genişliğe göre küçültülür, çok uzun sayfanın altı kesilir.
+    function kucult(dosya, enBuyuk, enGenislik) {
         return createImageBitmap(dosya, { imageOrientation: 'from-image' }).then(function (resim) {
-            var oran = Math.min(1, enBuyuk / Math.max(resim.width, resim.height));
+            var oran = Math.min(1, enGenislik ? enGenislik / resim.width : enBuyuk / Math.max(resim.width, resim.height));
+            var boy = enGenislik ? Math.min(resim.height, resim.width * 2.6) : resim.height;
             var c = document.createElement('canvas');
             c.width = Math.max(1, Math.round(resim.width * oran));
-            c.height = Math.max(1, Math.round(resim.height * oran));
-            c.getContext('2d').drawImage(resim, 0, 0, c.width, c.height);
+            c.height = Math.max(1, Math.round(boy * oran));
+            c.getContext('2d').drawImage(resim, 0, 0, resim.width, boy, 0, 0, c.width, c.height);
             if (resim.close) resim.close();
             return blobYap(c, 'image/webp', 0.86).then(function (b) {
                 return b && b.type === 'image/webp' ? b : blobYap(c, 'image/png');
@@ -69,7 +71,7 @@
                 // Küçültme bitmeden form gönderilmesin (zaten kapalı olan düğmelere dokunulmaz)
                 var dugmeler = g.form ? Array.prototype.filter.call(g.form.querySelectorAll('button[type=submit], button:not([type])'), function (d) { return !d.disabled; }) : [];
                 dugmeler.forEach(function (d) { d.disabled = true; });
-                kucult(dosya, Number(g.getAttribute('data-kucult')) || 1600).then(function (kucuk) {
+                kucult(dosya, Number(g.getAttribute('data-kucult')) || 1600, Number(g.getAttribute('data-kucult-en')) || 0).then(function (kucuk) {
                     if (kucuk === dosya) return;
                     var dt = new DataTransfer();
                     dt.items.add(kucuk);

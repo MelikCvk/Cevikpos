@@ -155,6 +155,7 @@
             case "teknoloji": B_teknoloji(); break;
             case "urunler": B_urunler(); break;
             case "hizmetler": B_hizmetler(); break;
+            case "projeler": await B_projeler(); break;
             case "surec": B_surec(); break;
             case "neden": B_neden(); break;
             case "iletisim": B_iletisim(); break;
@@ -287,6 +288,47 @@
                         <div class="hizmet-cta" data-gorun>
                             <p>@h.DugmeAlt <a class="hizmet-detay" href="/web-cozumleri">Tüm hizmetler ve sık sorulanlar →</a></p>
                             <a class="dugme dugme-renkli dugme-buyuk" href="@site.HizmetTeklifAdresi" rel="@(site.HizmetTeklifAdresi.StartsWith("http") ? "noopener" : null)">@(site.HizmetTeklifAdresi.StartsWith("http") ? wa : kod) @h.Dugme</a>
+                        </div>
+                    </div>
+                </section>
+            }
+    }
+}
+
+@{
+    async Task B_projeler()
+    {
+            if (site.Projeler.Count > 0)
+            {
+                var pr = a.Projeler;
+                <section class="bolum bolum-projeler" id="projeler">
+                    <div class="kap">
+                        <div class="baslik-blok">
+                            @{ Etiket(No(), pr.Etiket); }
+                            <h2>@Gorunum.Vurgula(pr.Baslik)</h2>
+                            @if (!string.IsNullOrWhiteSpace(pr.Alt))
+                            {
+                                <p>@pr.Alt</p>
+                            }
+                        </div>
+                        <div class="projeler">
+                            @foreach (var p in site.Projeler)
+                            {
+                                <partial name="_Proje" model="p" />
+                            }
+                            @if (!string.IsNullOrWhiteSpace(pr.SonBaslik))
+                            {
+                                <div class="proje-son" data-gorun>
+                                    <div>
+                                        <h3>@pr.SonBaslik</h3>
+                                        @if (!string.IsNullOrWhiteSpace(pr.SonMetin))
+                                        {
+                                            <p>@pr.SonMetin</p>
+                                        }
+                                    </div>
+                                    <a class="dugme dugme-renkli dugme-buyuk" href="@site.HizmetTeklifAdresi" rel="@(site.HizmetTeklifAdresi.StartsWith("http") ? "noopener" : null)">Projenizi konuşalım @ok</a>
+                                </div>
+                            }
                         </div>
                     </div>
                 </section>

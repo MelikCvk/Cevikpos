@@ -81,7 +81,7 @@ builder.Services.Configure<RouteOptions>(o => o.LowercaseUrls = true);
 // Türkçe karakterler HTML'de &#x131; gibi kodlanmadan, olduğu gibi yazılsın
 builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(o =>
     o.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
-builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o => o.MultipartBodyLengthLimit = 4 * 1024 * 1024);
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o => o.MultipartBodyLengthLimit = 8 * 1024 * 1024);
 
 var app = builder.Build();
 

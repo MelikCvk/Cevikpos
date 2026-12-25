@@ -120,6 +120,7 @@
                 switch (satir.Kod)
                 {
                     case "urunler" when s.Urunler.Count > 0: <a href="/urunler" aria-current="@(yol.StartsWith("/urunler") ? "page" : null)">@b.UrunlerEtiket</a> break;
+                    case "projeler" when s.Projeler.Count > 0: <a href="@(on)#projeler">@s.Ayarlar.Projeler.Etiket</a> break;
                     case "surec" when s.Adimlar.Count > 0: <a href="@(on)#surec">@b.SurecEtiket</a> break;
                     case "neden" when b.NedenMaddeleri.Any(m => !string.IsNullOrWhiteSpace(m.Baslik)): <a href="@(on)#neden">@b.NedenEtiket</a> break;
                     case "iletisim": <a href="@(on)#iletisim">@b.IletisimEtiket</a> break;

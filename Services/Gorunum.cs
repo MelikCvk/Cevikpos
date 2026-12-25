@@ -89,6 +89,14 @@ public static partial class Gorunum
 
     public static string RenkStili(string? r1, string? r2) => $"--c1:{Renk(r1, "#818cf8")};--c2:{Renk(r2, "#4f46e5")}";
 
+    /// <summary>Bu renkte bir düğmenin üstünde okunan yazı rengi (WCAG parlaklığına göre beyaz ya da koyu).</summary>
+    public static string UstuneYazi(string? renk)
+    {
+        var r = Renk(renk, "#818cf8");
+        double K(int i) { var v = Convert.ToInt32(r.Substring(i, 2), 16) / 255.0; return v <= .04045 ? v / 12.92 : Math.Pow((v + .055) / 1.055, 2.4); }
+        return .2126 * K(1) + .7152 * K(3) + .0722 * K(5) > .3 ? "#14110e" : "#ffffff";
+    }
+
     /// <summary>Yalnızca sitenin kendi yollarındaki görsellere izin verir.</summary>
     public static bool GuvenliGorsel(string? yol) =>
         !string.IsNullOrEmpty(yol) && yol.StartsWith('/') && !yol.StartsWith("//") && !yol.Contains("..");

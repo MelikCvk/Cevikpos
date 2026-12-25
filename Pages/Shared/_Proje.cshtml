@@ -1,0 +1,50 @@
+@* "Yapılan projeler" kutusu. Görünüş: wwwroot/assets/style.css içindeki .proje kuralları. *@
+@model CevikposWeb.Models.Proje
+@{
+    var p = Model;
+    var link = Gorunum.GecerliAdres(p.Adres);
+    var pc = Gorunum.GuvenliGorsel(p.PcGorseli);
+    var tel = Gorunum.GuvenliGorsel(p.TelGorseli);
+    var logo = Gorunum.GuvenliGorsel(p.LogoYolu);
+    var tema = CevikposWeb.Models.Proje.Temalar.Any(t => t.Kod == p.Tema) ? p.Tema : "sade";
+    var sinif = $"proje proje-{tema}" + (p.Genis || !(pc || tel) ? " proje-genis" : "") + (pc || tel ? "" : " proje-ince") + (pc ? "" : " proje-pcsiz");
+    var stil = Gorunum.RenkStili(p.Renk1, p.Renk2) + ";--c1-yazi:" + Gorunum.UstuneYazi(p.Renk1);
+    var baslik = string.IsNullOrWhiteSpace(p.Baslik) ? p.Ad : p.Baslik;
+}
+<article class="@sinif" id="proje-@p.Id" style="@stil" data-gorun>
+    @if (logo)
+    {
+        <img class="proje-logo" src="@p.LogoYolu" alt="@(Gorunum.Duz(baslik).Contains(p.Ad) ? "" : p.Ad)" loading="lazy">
+    }
+    <div class="proje-yazi">
+        @if (!string.IsNullOrWhiteSpace(p.Tur))
+        {
+            <span class="proje-tur">@p.Tur</span>
+        }
+        <h3>@Gorunum.Vurgula(baslik, "proje-vurgu")</h3>
+        @if (!string.IsNullOrWhiteSpace(p.Metin))
+        {
+            <p>@p.Metin</p>
+        }
+        @if (link)
+        {
+            <a class="proje-git" href="@p.Adres" rel="noopener"><span class="gizli-metin">@p.Ad: </span>@(string.IsNullOrWhiteSpace(p.Dugme) ? "Siteyi gezin" : p.Dugme) @Ikonlar.Sabit(Ikonlar.OkYolu)</a>
+        }
+    </div>
+    @if (pc || tel)
+    {
+        <div class="proje-sahne" aria-hidden="true">
+            @if (pc)
+            {
+                <div class="proje-pencere">
+                    <div class="proje-cubuk"><i></i><i></i><i></i><span>@Gorunum.AlanAdi(p.Adres)</span></div>
+                    <div class="proje-ekran"><img src="@p.PcGorseli" alt="" loading="lazy"></div>
+                </div>
+            }
+            @if (tel)
+            {
+                <div class="proje-telefon"><img src="@p.TelGorseli" alt="" loading="lazy"></div>
+            }
+        </div>
+    }
+</article>

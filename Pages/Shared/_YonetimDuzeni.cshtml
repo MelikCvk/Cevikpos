@@ -7,6 +7,7 @@
         ("/Yonetim/Vitrin", "Giriş bölümü", "simsek"),
         ("/Yonetim/Urunler", "Ürünler", "iade"),
         ("/Yonetim/Hizmetler", "Web çözümleri", "web"),
+        ("/Yonetim/Projeler", "Projeler", "kod"),
         ("/Yonetim/Duzen", "Bölüm düzeni", "grafik"),
         ("/Yonetim/Blog", "Blog", "arama"),
         ("/Yonetim/Bolumler", "Bölüm metinleri", "sohbet"),
@@ -14,7 +15,7 @@
         ("/Yonetim/Yedekler", "Yedekler", "bulut"),
         ("/Yonetim/Sifre", "Hesap ve şifre", "kalkan")
     };
-    bool Aktif(string s) => sayfa == s || (s == "/Yonetim/Urunler" && sayfa == "/Yonetim/Urun") || (s == "/Yonetim/Duzen" && sayfa == "/Yonetim/OzelBolum") || (s == "/Yonetim/Blog" && sayfa == "/Yonetim/BlogYazi");
+    bool Aktif(string s) => sayfa == s || (s == "/Yonetim/Urunler" && sayfa == "/Yonetim/Urun") || (s == "/Yonetim/Projeler" && sayfa == "/Yonetim/Proje") || (s == "/Yonetim/Duzen" && sayfa == "/Yonetim/OzelBolum") || (s == "/Yonetim/Blog" && sayfa == "/Yonetim/BlogYazi");
     var bilgi = TempData["Bilgi"] as string;
 }
 <!DOCTYPE html>

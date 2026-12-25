@@ -46,6 +46,7 @@ public class DuzenAyarlari
         ("teknoloji", "Teknoloji şeridi"),
         ("urunler", "Ürünler"),
         ("hizmetler", "Web çözümleri"),
+        ("projeler", "Yapılan projeler"),
         ("surec", "Nasıl çalışıyoruz"),
         ("neden", "Neden ÇevikPos"),
         ("iletisim", "İletişim"),

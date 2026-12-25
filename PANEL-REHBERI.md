@@ -62,12 +62,14 @@ Sıralama soldaki menüyle aynıdır (menü: `Pages/Shared/_YonetimDuzeni.cshtml
 | Ürünler | `/yonetim/urunler` | Ürün listesi, sırala, göster/gizle, sil | `Tasi`, `Gorunurluk`, `Sil` | `Pages/Yonetim/Urunler.cshtml.cs` |
 | ↳ ürün | `/yonetim/urun/{id?}` | Ürün ekle/düzenle | (kaydet) | `Pages/Yonetim/Urun.cshtml.cs` |
 | Web çözümleri | `/yonetim/hizmetler` | Hizmet kartları ve sık sorulanlar | (kaydet) | `Pages/Yonetim/Hizmetler.cshtml.cs` |
+| Projeler | `/yonetim/projeler` | Ana sayfadaki "Yapılan projeler" kutuları ve bölümün yazıları: sırala, göster/gizle, sil | (yazıları kaydet), `Tasi`, `Gorunurluk`, `Sil` | `Pages/Yonetim/Projeler.cshtml.cs` |
+| ↳ proje | `/yonetim/proje/{id?}` | Proje ekle/düzenle: link, ekran görüntüleri, kutu tarzı, renk | (kaydet) | `Pages/Yonetim/Proje.cshtml.cs` |
 | Bölüm düzeni | `/yonetim/duzen` | Ana sayfa bölümlerinin sırası, gizleme, yeni bölüm | `Tasi`, `Gorunurluk`, `Ekle`, `Sil` | `Pages/Yonetim/Duzen.cshtml.cs` |
 | ↳ özel bölüm | `/yonetim/ozelbolum/{id}` | Eklediğin bölümün içeriği (metin, kartlar, sss, gorsel) | (kaydet) | `Pages/Yonetim/OzelBolum.cshtml.cs` |
 | Blog | `/yonetim/blog` | Yazı listesi, blog başlığı | (kaydet), `Gorunurluk`, `Sil` | `Pages/Yonetim/Blog.cshtml.cs` |
 | ↳ yazı | `/yonetim/blogyazi/{kod?}` | Yazı ekle/düzenle | (kaydet) | `Pages/Yonetim/BlogYazi.cshtml.cs` |
 | Bölüm metinleri | `/yonetim/bolumler` | Ürünler, Neden, Süreç, Teknoloji, İletişim bölümlerinin yazıları | (kaydet) | `Pages/Yonetim/Bolumler.cshtml.cs` |
-| İletişim | `/yonetim/iletisim` | WhatsApp, telefon, e-posta, adres, KVKK bilgileri | (kaydet) | `Pages/Yonetim/Iletisim.cshtml.cs` |
+| İletişim | `/yonetim/iletisim` | WhatsApp, telefon, e-posta, adres, Instagram, LinkedIn (boşsa görünmez), KVKK bilgileri | (kaydet) | `Pages/Yonetim/Iletisim.cshtml.cs` |
 | Yedekler | `/yonetim/yedekler` | Son 30 kayıttan birine dön | `GeriYukle` | `Pages/Yonetim/Yedekler.cshtml.cs` |
 | Hesap ve şifre | `/yonetim/sifre` | Kullanıcı adı ve şifre | (kaydet) | `Pages/Yonetim/Sifre.cshtml.cs` |
 | (giriş) | `/yonetim/oturum` | Giriş ekranı | (gönder) | `Pages/Yonetim/Oturum.cshtml.cs` |
@@ -87,7 +89,7 @@ Sıralama soldaki menüyle aynıdır (menü: `Pages/Shared/_YonetimDuzeni.cshtml
 | `/hata` | Hata sayfası | `Pages/Hata.cshtml` | yok |
 | `/robots.txt`, `/sitemap.xml`, `/marka-logosu`, `/yuklenen/...` | Google dosyaları, logo, yüklenen görseller | `Program.cs` | yok |
 
-Ortak üst menü ve alt bilgi: `Pages/Shared/_Site.cshtml`. Eklenen özel bölümler: `Pages/Shared/_OzelBolum.cshtml`.
+Ortak üst menü ve alt bilgi: `Pages/Shared/_Site.cshtml`. Eklenen özel bölümler: `Pages/Shared/_OzelBolum.cshtml`. Proje kutusu: `Pages/Shared/_Proje.cshtml` (varsayılanlar `Models/Proje.cs`, hazır görseller `wwwroot/img/proje`).
 
 ## 5. Veri: ayarlar.json
 
@@ -101,6 +103,7 @@ Tablo yerine tek dosya: `App_Data/ayarlar.json`. Alanların tanımı ve varsayı
 | `Hizmetler` | `Gorunur`, `Etiket`, `Baslik`, `Alt`, `Dugme`, `WhatsappMesaji`, `Maddeler` ve sık sorulanlar (`Baslik`, `Cevap`) | Web çözümleri |
 | `Bolumler` | Ürünler, Neden, Süreç, Teknoloji ve İletişim bölümlerinin yazıları | Bölüm metinleri |
 | `Duzen` | `Sira` (bölüm sırası ve gizlilik), `Ozel` (eklenen bölümler, en çok 10) | Bölüm düzeni |
+| `Projeler` | `Etiket`, `Baslik`, `Alt`, `SonBaslik`, `SonMetin`, `Maddeler` (`Ad`, `Tur`, `Baslik`, `Metin`, `Adres`, `Dugme`, `Tema`, renkler, görseller, `Genis`, `Gorunur`) | Projeler |
 | `Blog` | `Gorunur`, `Etiket`, `Baslik`, `Alt`, `Yazilar` (`Kod`, `Baslik`, `Ozet`, `Icerik`, `Tarih`, `Gorunur`) | Blog |
 | `Iletisim` | `Whatsapp`, `WhatsappAltYazi`, `WhatsappMesaji`, `Telefon`, `Eposta`, `Adres`, `VeriSorumlusu`, `KvkkEposta`, `KvkkAdres` | İletişim |
 

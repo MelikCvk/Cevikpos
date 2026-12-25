@@ -1,0 +1,91 @@
+@page
+@model CevikposWeb.Pages.Yonetim.ProjelerModel
+@{
+    ViewData["Title"] = "Projeler";
+    ViewData["Aciklama"] = "Ana sayfadaki “Yapılan projeler” kutuları. Sitede bu sırayla görünür.";
+    var adet = Model.Projeler.Count;
+}
+
+<div class="arac-cubugu">
+    <a asp-page="/Yonetim/Proje" class="d d-ana">+ Yeni proje ekle</a>
+</div>
+
+@if (adet == 0)
+{
+    <section class="panel bos">Henüz proje yok; bölüm sitede görünmez. “Yeni proje ekle” ile başlayın.</section>
+}
+
+<ul class="urun-listesi">
+    @for (var i = 0; i < adet; i++)
+    {
+        var p = Model.Projeler[i];
+        var gorsel = new[] { p.LogoYolu, p.TelGorseli, p.PcGorseli }.FirstOrDefault(Gorunum.GuvenliGorsel);
+        <li id="p-@p.Id" class="urun-satir@(p.Gorunur ? "" : " gizli")" style="@Gorunum.RenkStili(p.Renk1, p.Renk2)">
+            <span class="urun-rozet">
+                @if (gorsel is not null)
+                {
+                    <img src="@gorsel" alt="" style="object-fit:@(gorsel == p.LogoYolu && p.Tema != "sade" ? "contain" : "cover");object-position:top;background:#0c0d10">
+                }
+                else
+                {
+                    @Ikonlar.Svg("web")
+                }
+            </span>
+            <div class="urun-bilgi">
+                <b>@p.Ad</b>
+                <span class="urun-etiketler">
+                    @if (!string.IsNullOrWhiteSpace(p.Tur)) { <span class="etiket">@p.Tur</span> }
+                    @if (!p.Gorunur) { <span class="etiket etiket-gizli">Gizli</span> }
+                    <small>@(string.IsNullOrWhiteSpace(p.Adres) ? "Link yok" : Gorunum.AlanAdi(p.Adres))</small>
+                </span>
+            </div>
+            <div class="urun-islemler">
+                <form method="post" asp-page-handler="Tasi" asp-route-id="@p.Id" asp-route-yon="-1">
+                    <button class="d-ikon" type="submit" title="Yukarı taşı" aria-label="@p.Ad yukarı taşı" disabled="@(i == 0)">↑</button>
+                </form>
+                <form method="post" asp-page-handler="Tasi" asp-route-id="@p.Id" asp-route-yon="1">
+                    <button class="d-ikon" type="submit" title="Aşağı taşı" aria-label="@p.Ad aşağı taşı" disabled="@(i == adet - 1)">↓</button>
+                </form>
+                <form method="post" asp-page-handler="Gorunurluk" asp-route-id="@p.Id">
+                    <button class="d d-ikincil d-kucuk" type="submit">@(p.Gorunur ? "Gizle" : "Göster")</button>
+                </form>
+                <a asp-page="/Yonetim/Proje" asp-route-id="@p.Id" class="d d-ana d-kucuk">Düzenle</a>
+                <form method="post" asp-page-handler="Sil" asp-route-id="@p.Id" data-onay="“@p.Ad” silinsin mi? (Yedekler sayfasından geri alınabilir.)">
+                    <button class="d d-tehlike d-kucuk" type="submit">Sil</button>
+                </form>
+            </div>
+        </li>
+    }
+</ul>
+
+<form method="post" class="panel form" style="margin-top:22px">
+    <h2>Bölümün yazıları</h2>
+    <div class="alanlar">
+        <div class="alan">
+            <label asp-for="Form.Etiket"></label>
+            <input asp-for="Form.Etiket" maxlength="30">
+            <span asp-validation-for="Form.Etiket" class="hata"></span>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.Baslik"></label>
+            <input asp-for="Form.Baslik" maxlength="120">
+            <p class="ipucu">*Yıldız* içine aldığınız kısım renkli yazılır.</p>
+        </div>
+    </div>
+    <div class="alan">
+        <label asp-for="Form.Alt"></label>
+        <textarea asp-for="Form.Alt" rows="2" maxlength="300"></textarea>
+    </div>
+    <div class="alanlar">
+        <div class="alan">
+            <label asp-for="Form.SonBaslik"></label>
+            <input asp-for="Form.SonBaslik" maxlength="80">
+            <p class="ipucu">En alttaki kesik çizgili davet kutusu. Boşsa görünmez.</p>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.SonMetin"></label>
+            <input asp-for="Form.SonMetin" maxlength="160">
+        </div>
+    </div>
+    <div><button type="submit" class="d d-ana">Yazıları kaydet</button></div>
+</form>

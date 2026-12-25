@@ -12,6 +12,8 @@ public sealed class SiteGorunumu
     public required IReadOnlyList<Urun> Urunler { get; init; }
     public required IReadOnlyList<Hizmet> Hizmetler { get; init; }
     public required IReadOnlyList<Soru> Sorular { get; init; }
+    /// <summary>"Yapılan projeler" bölümünde görünen kutular.</summary>
+    public required IReadOnlyList<Proje> Projeler { get; init; }
     public required string? Whatsapp { get; init; }
     public required string HizmetTeklifAdresi { get; init; }
     public required IReadOnlyList<Kanal> Kanallar { get; init; }
@@ -52,6 +54,7 @@ public sealed class SiteGorunumu
             Urunler = a.Urunler.Where(u => u.Gorunur).ToList(),
             Hizmetler = h.Gorunur ? h.Maddeler.Where(m => !string.IsNullOrWhiteSpace(m.Baslik)).Take(9).ToList() : [],
             Sorular = h.Gorunur ? h.Sorular.Where(s => !string.IsNullOrWhiteSpace(s.Baslik) && !string.IsNullOrWhiteSpace(s.Cevap)).Take(10).ToList() : [],
+            Projeler = a.Projeler.Maddeler.Where(p => p.Gorunur && !string.IsNullOrWhiteSpace(p.Ad)).ToList(),
             Whatsapp = whatsapp,
             HizmetTeklifAdresi = Gorunum.WhatsappAdresi(il, string.IsNullOrWhiteSpace(h.WhatsappMesaji) ? il.WhatsappMesaji : h.WhatsappMesaji) ?? "/#iletisim",
             Kanallar = kanallar,

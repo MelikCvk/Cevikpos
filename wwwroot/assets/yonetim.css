@@ -308,3 +308,6 @@ input[type="color"] { width: 46px; height: 38px; padding: 2px; border: 1px solid
 .duzen-sabit { opacity: .8; }
 .duzen-ekle { margin-top: 20px; }
 .ozel-onizleme { max-width: 220px; height: auto; border-radius: 12px; }
+
+/* Proje formu: yüklü görselin küçük önizlemesi */
+.proje-gorsel > img { width: auto; max-width: 220px; height: 120px; object-fit: cover; object-position: top; border-radius: 12px; background: #0c0d10; margin-bottom: 8px; }

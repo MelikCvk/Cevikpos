@@ -1,0 +1,105 @@
+@page "{id?}"
+@model CevikposWeb.Pages.Yonetim.ProjeModel
+@{
+    ViewData["Title"] = Model.Yeni ? "Yeni proje" : Model.Mevcut!.Ad;
+    ViewData["Aciklama"] = "Yaptığınız sitenin ana sayfadaki kutusu.";
+    var gorseller = new (string Alan, string KaldirAlani, string Ad, string Ipucu, string? Yol, int En)[]
+    {
+        ("Pc", "PcKaldir", "Bilgisayar görüntüsü", "Sitenin bilgisayardaki ekran görüntüsü. Uzun sayfa görüntüsü yüklerseniz kutunun içinde aşağı kayar.", Model.Mevcut?.PcGorseli, 1280),
+        ("Tel", "TelKaldir", "Telefon görüntüsü", "Siteyi telefonda açıp ekran görüntüsü alın.", Model.Mevcut?.TelGorseli, 480),
+        ("Logo", "LogoKaldir", "Logo ya da fotoğraf (isteğe bağlı)", "Başlığın üstünde görünür. Ekran görüntüsü yoksa yuvarlak gösterilir.", Model.Mevcut?.LogoYolu, 480),
+    };
+}
+
+<form method="post" enctype="multipart/form-data" class="form">
+    <div asp-validation-summary="ModelOnly" class="uyari uyari-hata"></div>
+
+    <section class="panel">
+        <h2>Bilgiler</h2>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.Ad"></label>
+                <input asp-for="Form.Ad" maxlength="50" required>
+                <span asp-validation-for="Form.Ad" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.Tur"></label>
+                <input asp-for="Form.Tur" maxlength="40" placeholder="E-ticaret sitesi">
+            </div>
+        </div>
+        <div class="alanlar">
+            <div class="alan">
+                <label asp-for="Form.Adres"></label>
+                <input asp-for="Form.Adres" maxlength="200" placeholder="https://ornek.com" inputmode="url" spellcheck="false" autocapitalize="none">
+                <p class="ipucu">Kutuya dokunan bu adrese gider.</p>
+                <span asp-validation-for="Form.Adres" class="hata"></span>
+            </div>
+            <div class="alan">
+                <label asp-for="Form.Dugme"></label>
+                <input asp-for="Form.Dugme" maxlength="30">
+            </div>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.Baslik"></label>
+            <input asp-for="Form.Baslik" maxlength="80" placeholder="Boşsa proje adı yazılır">
+            <p class="ipucu">*Yıldız* içine aldığınız kısım sitenin renginde yazılır.</p>
+        </div>
+        <div class="alan">
+            <label asp-for="Form.Metin"></label>
+            <textarea asp-for="Form.Metin" rows="2" maxlength="200"></textarea>
+        </div>
+        <label class="secim"><input type="checkbox" asp-for="Form.Gorunur"> Sitede göster</label>
+    </section>
+
+    <section class="panel">
+        <h2>Görseller</h2>
+        @foreach (var g in gorseller)
+        {
+            <div class="alan proje-gorsel">
+                <label for="@g.Alan">@g.Ad</label>
+                @if (Gorunum.GuvenliGorsel(g.Yol))
+                {
+                    <img src="@g.Yol" alt="Şu anki görsel">
+                }
+                <input type="file" id="@g.Alan" name="@g.Alan" accept="image/png,image/jpeg,image/webp" data-kucult="1280" data-kucult-en="@g.En">
+                <p class="ipucu">@g.Ipucu PNG/JPG/WebP, en fazla 2 MB.</p>
+                @if (ViewData.ModelState[g.Alan]?.Errors.FirstOrDefault() is { } hata)
+                {
+                    <span class="hata">@hata.ErrorMessage</span>
+                }
+                @if (Gorunum.GuvenliGorsel(g.Yol))
+                {
+                    <label class="secim"><input type="checkbox" name="@g.KaldirAlani" value="true"> Bu görseli kaldır</label>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="panel">
+        <h2>Görünüm</h2>
+        <fieldset class="alan">
+            <legend>Kutu tarzı</legend>
+            <div class="secenekler">
+                @foreach (var t in Proje.Temalar)
+                {
+                    <label class="secenek">
+                        <input type="radio" name="Form.Tema" value="@t.Kod" checked="@(Model.Form.Tema == t.Kod)">
+                        <span><b>@t.Ad</b><small>@t.Aciklama</small></span>
+                    </label>
+                }
+            </div>
+        </fieldset>
+        <div class="alan renkler">
+            <label>Sitenin ana rengi <input type="color" asp-for="Form.Renk1"></label>
+            <label>İkinci renk <input type="color" asp-for="Form.Renk2"></label>
+        </div>
+        <span asp-validation-for="Form.Renk1" class="hata"></span>
+        <span asp-validation-for="Form.Renk2" class="hata"></span>
+        <label class="secim"><input type="checkbox" asp-for="Form.Genis"> Büyük kutu (tam genişlik)</label>
+    </section>
+
+    <div class="kaydet-cubugu">
+        <a asp-page="/Yonetim/Projeler" class="d d-ikincil">Vazgeç</a>
+        <button type="submit" class="d d-ana">@(Model.Yeni ? "Projeyi ekle" : "Kaydet")</button>
+    </div>
+</form>

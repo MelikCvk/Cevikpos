@@ -14,13 +14,30 @@
             dugme.setAttribute('aria-expanded', 'false');
             dugme.setAttribute('aria-label', 'Menüyü aç');
         };
+        var konum = function () { return Math.max(0, window.scrollY || window.pageYOffset); };
+        var acilis = 0;
         dugme.addEventListener('click', function () {
+            acilis = konum();
             var acik = ust.classList.toggle('menu-acik');
             dugme.setAttribute('aria-expanded', acik ? 'true' : 'false');
             dugme.setAttribute('aria-label', acik ? 'Menüyü kapat' : 'Menüyü aç');
         });
         ust.querySelectorAll('.menu a').forEach(function (a) { a.addEventListener('click', kapat); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kapat(); });
+        // Sayfa kaydırılınca ya da menünün dışına dokununca kapanır (parmak titremesi sayılmaz)
+        window.addEventListener('scroll', function () {
+            if (ust.classList.contains('menu-acik') && Math.abs(konum() - acilis) > 24) kapat();
+        }, { passive: true });
+        var disDokunus = false;
+        document.addEventListener('pointerdown', function (e) {
+            disDokunus = ust.classList.contains('menu-acik') && !ust.contains(e.target);
+            if (disDokunus) kapat();
+        });
+        // Menüyü kapatan dokunuş alttaki bağlantıyı açmasın
+        document.addEventListener('click', function (e) {
+            if (disDokunus && !ust.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
+            disDokunus = false;
+        }, true);
         window.addEventListener('resize', function () { if (window.innerWidth >= 960) kapat(); });
     }
 

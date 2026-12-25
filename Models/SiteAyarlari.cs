@@ -10,6 +10,7 @@ public class SiteAyarlari
     public List<Urun> Urunler { get; set; } = Urun.Varsayilanlar();
     public BolumAyarlari Bolumler { get; set; } = new();
     public HizmetAyarlari Hizmetler { get; set; } = new();
+    public ProjeAyarlari Projeler { get; set; } = new();
     public BlogAyarlari Blog { get; set; } = new();
     public IletisimAyarlari Iletisim { get; set; } = new();
     /// <summary>Ana sayfa bölümlerinin sırası, görünürlüğü ve yönetimden eklenen özel bölümler.</summary>
