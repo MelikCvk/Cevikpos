@@ -21,7 +21,7 @@
     var kurulus = new Dictionary<string, object?>
     {
         ["@context"] = "https://schema.org",
-        ["@type"] = "Organization",
+        ["@type"] = new[] { "Organization", "ProfessionalService" },
         ["@id"] = kok + "/#kurulus",
         ["name"] = markaDuz,
         // Aramada farklı yazımlar da markayla eşleşsin
@@ -34,6 +34,7 @@
         ["telephone"] = Gorunum.UluslararasiNumara(a.Iletisim.Telefon) is { } tel ? "+" + tel : null,
         ["address"] = string.IsNullOrWhiteSpace(a.Iletisim.Adres) ? null : new Dictionary<string, object> { ["@type"] = "PostalAddress", ["streetAddress"] = a.Iletisim.Adres, ["addressCountry"] = "TR" },
         ["areaServed"] = "TR",
+        ["sameAs"] = s.Kanallar.Where(k => k.Tur is "instagram" or "linkedin").Select(k => k.Adres).ToList() is { Count: > 0 } sosyal ? sosyal : null,
         ["knowsAbout"] = s.Hizmetler.Select(x => x.Baslik).Concat(s.Teknolojiler).ToList()
     };
 
@@ -109,7 +110,7 @@
             {
                 if (satir.Kod == "hizmetler")
                 {
-                    if (s.HizmetVar) { <a href="/web-cozumleri" aria-current="@(yol == "/web-cozumleri" ? "page" : null)">@h.Etiket</a> }
+                    if (s.HizmetVar) { <a href="/web-cozumleri" aria-current="@(yol == "/web-cozumleri" || yol.StartsWith("/cozumler/") ? "page" : null)">@h.Etiket</a> }
                     continue;
                 }
                 if (satir.Kod == "iletisim" && s.BlogVar)
@@ -179,9 +180,9 @@
             <div>
                 <h3>@h.Etiket</h3>
                 <ul class="alt-liste">
-                    @foreach (var hz in s.Hizmetler.Take(6))
+                    @foreach (var cz in CevikposWeb.Models.Cozum.Hepsi)
                     {
-                        <li><a href="/web-cozumleri#@Gorunum.KisaKod(hz.Baslik)">@hz.Baslik</a></li>
+                        <li><a href="/cozumler/@cz.Kod">@cz.Ad</a></li>
                     }
                 </ul>
             </div>

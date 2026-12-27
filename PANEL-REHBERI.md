@@ -82,6 +82,7 @@ Menü: `Pages/Shared/_YonetimDuzeni.cshtml`. Sayfaların başındaki "Nasıl yap
 |---|---|---|---|
 | `/` | Ana sayfa | `Pages/Index.cshtml` | Giriş, Ürünler, Bölümler, Düzen |
 | `/web-cozumleri` | Hizmetler | `Pages/WebCozumleri.cshtml` | Web çözümleri |
+| `/cozumler/{kod}` | Aranan hizmetlerin sayfaları (kurumsal site, e-ticaret, stok takip…) | `Pages/Cozum.cshtml` | Panelde yok; metinler `Models/Cozum.cs` |
 | `/urunler` | Ürünlerimiz: bütün ürünlerin detayı | `Pages/Urunler.cshtml` | Ürünler |
 | `/urunler/{id}` | Ürün tanıtımı | `Pages/UrunSayfasi.cshtml` | Ürünler |
 | `/blog`, `/blog/{kod}` | Blog | `Pages/Blog.cshtml`, `Pages/BlogYazisi.cshtml` | Blog |

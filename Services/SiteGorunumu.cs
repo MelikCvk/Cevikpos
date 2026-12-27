@@ -87,6 +87,21 @@ public sealed class SiteGorunumu
     public static IHtmlContent Sema(object veri) =>
         new HtmlString("<script type=\"application/ld+json\">" + JsonSerializer.Serialize(veri, SemaSecenekleri) + "</script>");
 
+    /// <summary>Sık sorulanların yapısal verisi; soru yoksa boş.</summary>
+    public static IHtmlContent SoruSemasi(IEnumerable<(string Soru, string Cevap)> sorular)
+    {
+        var l = sorular.Select(q => new Dictionary<string, object>
+        {
+            ["@type"] = "Question",
+            ["name"] = q.Soru,
+            ["acceptedAnswer"] = new Dictionary<string, string> { ["@type"] = "Answer", ["text"] = q.Cevap }
+        }).ToList();
+        return l.Count == 0 ? HtmlString.Empty : Sema(new Dictionary<string, object>
+        {
+            ["@context"] = "https://schema.org", ["@type"] = "FAQPage", ["mainEntity"] = l
+        });
+    }
+
     public record Kanal(string Tur, string Baslik, string Deger, string KisaYazi, string Adres, string IkonYolu)
     {
         public bool DisLink => Adres.StartsWith("http", StringComparison.Ordinal);

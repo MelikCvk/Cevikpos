@@ -63,13 +63,14 @@ public sealed class AyarDeposu
         UrunleriGuncelle();
     }
 
-    private const int UrunSurumu = 3;
+    private const int UrunSurumu = 4;
 
     /// <summary>
     /// Kayıtlı sitenin ürünlerini bir kez günceller; yapılan son adım App_Data/urun-surumu.txt'de durur.
     /// 1: Rendy ve FirmaRadar eklenir (varsa atlanır, sonradan silinirse geri gelmez).
     /// 2: Logosu olmayan QR Menü, Davetiye ve ÇevikPOS kendi logosunu alır (panelden yüklenmiş logoya dokunulmaz).
     /// 3: ÇevikPOS "Yakında" olur; bağlantısı cevikpos.com'un kendisine dönüyordu.
+    /// 4: Ana sayfanın Google başlığı aranan kelimeleri içerir (yalnızca eski başlık hiç değiştirilmemişse).
     /// </summary>
     private void UrunleriGuncelle()
     {
@@ -89,7 +90,9 @@ public sealed class AyarDeposu
                     foreach (var v in surum < 2 ? Urun.Varsayilanlar() : [])
                         if (a.Urunler.FirstOrDefault(u => u.Id == v.Id) is { } u && string.IsNullOrWhiteSpace(u.LogoYolu))
                             u.LogoYolu = v.LogoYolu;
-                    if (a.Urunler.FirstOrDefault(u => u.Id == "cevikpos") is { } pos) pos.Durum = UrunDurumu.Yakinda;
+                    if (a.Genel.SeoBaslik == "ÇevikPos · İşletmeler için dijital çözümler")
+                        a.Genel.SeoBaslik = "Web Sitesi, E-Ticaret ve Özel Yazılım | ÇevikPos";
+                    if (surum < 3 && a.Urunler.FirstOrDefault(u => u.Id == "cevikpos") is { } pos) pos.Durum = UrunDurumu.Yakinda;
                 });
             }
             File.WriteAllText(isaret, UrunSurumu.ToString());

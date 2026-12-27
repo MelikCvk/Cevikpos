@@ -8,8 +8,9 @@
     var markaDuz = site.MarkaDuz;
     var kok = SiteGorunumu.KokAdres(HttpContext.Request);
     ViewData["Yol"] = "/urunler/" + u.Id;
-    ViewData["Baslik"] = (string.IsNullOrWhiteSpace(u.Kisa) ? u.Ad : u.Ad + " – " + u.Kisa) + " | " + markaDuz;
-    ViewData["Aciklama"] = string.IsNullOrWhiteSpace(u.Aciklama) ? u.Ad + " · " + u.Kimin : u.Aciklama;
+    var ek = CevikposWeb.Models.UrunMetni.Bul(u.Id);
+    ViewData["Baslik"] = ek?.SeoBaslik ?? (string.IsNullOrWhiteSpace(u.Kisa) ? u.Ad : u.Ad + " – " + u.Kisa) + " | " + markaDuz;
+    ViewData["Aciklama"] = ek?.Aciklama ?? (string.IsNullOrWhiteSpace(u.Aciklama) ? u.Ad + " · " + u.Kimin : u.Aciklama);
     var ok = Ikonlar.Sabit(Ikonlar.OkYolu);
     var wa = Ikonlar.Sabit(Ikonlar.WhatsappYolu);
     var tik = Ikonlar.Sabit(Ikonlar.TikYolu);
@@ -44,6 +45,10 @@
         ["audience"] = string.IsNullOrWhiteSpace(u.Kimin) ? null : new Dictionary<string, string> { ["@type"] = "BusinessAudience", ["audienceType"] = u.Kimin },
         ["publisher"] = new Dictionary<string, string> { ["@id"] = kok + "/#kurulus" }
     })
+    @if (ek is not null)
+    {
+        @SiteGorunumu.SoruSemasi(ek.Sorular)
+    }
 }
 
 <section class="giris sayfa-giris" style="@Gorunum.RenkStili(u.Renk1, u.Renk2)">
@@ -72,7 +77,7 @@
                 <span class="durum"><span class="durum-nokta"></span>Yakında</span>
             }
         </div>
-        <h1>@u.Ad@if (!string.IsNullOrWhiteSpace(u.Kisa)) {<span class="urun-sayfa-kisa">@u.Kisa</span>}</h1>
+        <h1>@(u.Ad + " ")@if (!string.IsNullOrWhiteSpace(u.Kisa)) {<span class="urun-sayfa-kisa">@u.Kisa</span>}</h1>
         @if (!string.IsNullOrWhiteSpace(u.Aciklama))
         {
             <p class="giris-alt">@u.Aciklama</p>
@@ -114,6 +119,11 @@
             </ul>
         </div>
     </section>
+}
+
+@if (ek is not null)
+{
+    <partial name="_Metin" model="new CevikposWeb.Models.MetinBlogu(ek.Anlatim, ek.Sorular)" />
 }
 
 @if (digerleri.Count > 0)

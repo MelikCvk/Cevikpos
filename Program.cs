@@ -158,7 +158,7 @@ app.MapGet("/sitemap.xml", (HttpRequest r, AyarDeposu depo) =>
     var site = SiteGorunumu.Olustur(depo.Oku());
     var kok = SiteGorunumu.KokAdres(r);
     var yollar = new List<string> { "/" };
-    if (site.HizmetVar) yollar.Add("/web-cozumleri");
+    if (site.HizmetVar) yollar.AddRange(CevikposWeb.Models.Cozum.Hepsi.Select(c => "/cozumler/" + c.Kod).Prepend("/web-cozumleri"));
     if (site.Urunler.Count > 0) yollar.Add("/urunler");
     yollar.AddRange(site.Urunler.Select(u => "/urunler/" + u.Id));
     if (site.BlogVar)

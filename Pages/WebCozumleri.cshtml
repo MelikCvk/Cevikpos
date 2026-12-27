@@ -108,6 +108,10 @@
                             }
                         </ul>
                     }
+                    @if (CevikposWeb.Models.Cozum.HizmetIcin(Gorunum.KisaKod(hz.Baslik)) is { } cz)
+                    {
+                        <a class="hizmet-git" href="/cozumler/@cz.Kod"><span class="gizli-metin">@cz.Ad: </span>Ayrıntılar @ok</a>
+                    }
                 </li>
             }
         </ul>
@@ -168,6 +172,12 @@
             <p>@h.DugmeAlt</p>
             <a class="dugme dugme-renkli dugme-buyuk" href="@site.HizmetTeklifAdresi" rel="@(teklifDis ? "noopener" : null)">@(teklifDis ? wa : kod) @h.Dugme</a>
         </div>
+        <p class="sayfa-not">Ne aradığınızı biliyorsanız:
+            @foreach (var cz in CevikposWeb.Models.Cozum.Hepsi)
+            {
+                <a href="/cozumler/@cz.Kod">@cz.Ad</a>@(cz == CevikposWeb.Models.Cozum.Hepsi[^1] ? "" : ", ")
+            }
+        </p>
         @if (site.Urunler.Count > 0)
         {
             <p class="sayfa-not">Hazır bir uygulama mı arıyorsunuz?

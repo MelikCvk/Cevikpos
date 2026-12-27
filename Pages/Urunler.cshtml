@@ -7,7 +7,7 @@
     var kok = SiteGorunumu.KokAdres(HttpContext.Request);
     ViewData["Yol"] = "/urunler";
     ViewData["Baslik"] = b.UrunlerEtiket + ": " + string.Join(", ", site.Urunler.Take(4).Select(u => u.Ad)) + " | " + site.MarkaDuz;
-    ViewData["Aciklama"] = string.Join(", ", site.Urunler.Select(u => string.IsNullOrWhiteSpace(u.Kisa) ? u.Ad : u.Ad + " (" + u.Kisa + ")")) + ". Ne işe yaradıklarını ve kimler için olduklarını inceleyin.";
+    ViewData["Aciklama"] = "İşletmeler için hazır programlar: " + string.Join(", ", site.Urunler.Take(6).Select(u => u.Ad)) + ". Ne işe yaradıklarını ve kimler için olduklarını inceleyin.";
     var ok = Ikonlar.Sabit(Ikonlar.OkYolu);
     var wa = Ikonlar.Sabit(Ikonlar.WhatsappYolu);
     var tik = Ikonlar.Sabit(Ikonlar.TikYolu);

@@ -1,0 +1,30 @@
+@* Hizmet ve ürün sayfalarındaki anlatım + sık sorulanlar *@
+@model CevikposWeb.Models.MetinBlogu
+@if (Model.Anlatim.Length > 0)
+{
+    <section class="bolum">
+        <div class="kap anlatim">
+            @foreach (var p in Model.Anlatim)
+            {
+                <div><h2>@p.Baslik</h2><p>@p.Metin</p></div>
+            }
+        </div>
+    </section>
+}
+@if (Model.Sorular.Length > 0)
+{
+    <section class="bolum" id="sss">
+        <div class="kap">
+            <div class="baslik-blok"><h2>Sık sorulanlar</h2></div>
+            <div class="sss">
+                @foreach (var q in Model.Sorular)
+                {
+                    <details class="sss-madde" data-gorun>
+                        <summary><h3>@q.Soru</h3><span class="sss-arti" aria-hidden="true"></span></summary>
+                        <p>@q.Cevap</p>
+                    </details>
+                }
+            </div>
+        </div>
+    </section>
+}

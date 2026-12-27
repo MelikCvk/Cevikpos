@@ -770,6 +770,23 @@ svg:not(.marka-isaret) {
 }
 @media (min-width: 860px) and (max-width: 1099px) { .proje-genis:not(.proje-ince) { column-gap: 84px; padding-left: 36px; } .proje:not(.proje-ince, .proje-genis) h3 { font-size: 28px; } }
 
+/* ---------- Hizmet sayfaları (/cozumler/…) ve ürün anlatımları ---------- */
+.kapsam { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 28px 40px; }
+@media (min-width: 720px) { .kapsam { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .kapsam { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 48px; } }
+.kapsam h3 { display: flex; align-items: center; gap: 11px; margin: 0; font-size: 19px; letter-spacing: -.02em; }
+.kapsam p { margin: 9px 0 0; color: var(--soluk); line-height: 1.65; }
+.uygun { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; padding: 0; }
+.uygun li { padding: 10px 16px; border: 1px solid var(--cizgi-2); border-radius: 12px; background: rgba(255, 255, 255, .03); }
+.anlatim { display: grid; gap: 40px; }
+@media (min-width: 900px) { .anlatim { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 48px 64px; } }
+.anlatim h2 { margin: 0; font-size: clamp(1.4rem, 1.2rem + .8vw, 1.9rem); line-height: 1.2; letter-spacing: -.03em; text-wrap: balance; }
+.anlatim p { margin: 14px 0 0; max-width: 62ch; color: var(--soluk); font-size: 17px; line-height: 1.7; }
+.hizmet-git { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-top: 8px; font-weight: 650; color: var(--mor); text-decoration: none; }
+.hizmet-git:hover { text-decoration: underline; }
+.hizmet-git svg { width: 17px; height: 17px; }
+.projeler-tek > .proje { grid-column: 1 / -1; }
+
 /* ---------- Kaydırınca belirme ---------- */
 .js [data-gorun] { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1), border-color .35s; transition-delay: var(--gecikme, 0ms); }
 .js [data-gorun].gorundu { opacity: 1; transform: none; }

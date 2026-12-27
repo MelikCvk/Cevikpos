@@ -1,0 +1,121 @@
+@page "/cozumler/{kod}"
+@model CozumModel
+@{
+    Layout = "_Site";
+    var site = Model.Site;
+    var c = Model.Cozum;
+    var h = site.Ayarlar.Hizmetler;
+    var kok = SiteGorunumu.KokAdres(HttpContext.Request);
+    ViewData["Yol"] = "/cozumler/" + c.Kod;
+    ViewData["Baslik"] = c.SeoBaslik;
+    ViewData["Aciklama"] = c.Aciklama;
+    var teklif = Gorunum.WhatsappAdresi(site.Ayarlar.Iletisim, $"Merhaba, \"{c.Ad}\" hakkında bilgi ve teklif almak istiyorum.") ?? "/#iletisim";
+    var dis = teklif.StartsWith("http");
+    var ok = Ikonlar.Sabit(Ikonlar.OkYolu);
+    var wa = Ikonlar.Sabit(Ikonlar.WhatsappYolu);
+    var tik = Ikonlar.Sabit(Ikonlar.TikYolu);
+    var proje = site.Projeler.FirstOrDefault(p => p.Id == c.Proje);
+    var urunler = site.Urunler.Where(u => c.Urunler.Contains(u.Id)).ToList();
+}
+@section Sema {
+    @SiteGorunumu.Sema(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BreadcrumbList",
+        ["itemListElement"] = new object[]
+        {
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = "Ana sayfa", ["item"] = kok + "/" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = h.Etiket, ["item"] = kok + "/web-cozumleri" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 3, ["name"] = c.Ad, ["item"] = kok + "/cozumler/" + c.Kod }
+        }
+    })
+    @SiteGorunumu.Sema(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "Service",
+        ["name"] = c.Ad,
+        ["serviceType"] = c.Ad,
+        ["description"] = c.Aciklama,
+        ["url"] = kok + "/cozumler/" + c.Kod,
+        ["areaServed"] = "TR",
+        ["provider"] = new Dictionary<string, string> { ["@id"] = kok + "/#kurulus" }
+    })
+    @SiteGorunumu.SoruSemasi(c.Sorular)
+}
+
+<section class="giris sayfa-giris">
+    <div class="giris-zemin" aria-hidden="true">
+        <span class="aurora aurora-1"></span><span class="aurora aurora-2"></span><span class="izgara"></span>
+    </div>
+    <div class="kap">
+        <nav class="yol-izi" aria-label="Konumunuz">
+            <a href="/">Ana sayfa</a><span aria-hidden="true">/</span><a href="/web-cozumleri">@h.Etiket</a><span aria-hidden="true">/</span><span aria-current="page">@c.Ad</span>
+        </nav>
+        <h1>@Gorunum.Vurgula(c.Baslik)</h1>
+        <p class="giris-alt">@c.Giris</p>
+        <div class="giris-dugmeler">
+            <a class="dugme dugme-renkli dugme-buyuk" href="@teklif" rel="@(dis ? "noopener" : null)">@if (dis) { @wa } Ücretsiz teklif alın</a>
+            <a class="dugme dugme-cam dugme-buyuk" href="#kapsam">Neler dahil?</a>
+        </div>
+    </div>
+</section>
+
+<section class="bolum" id="kapsam">
+    <div class="kap">
+        <div class="baslik-blok"><h2>Neler yapıyoruz?</h2></div>
+        <ul class="kapsam">
+            @foreach (var k in c.Kapsam)
+            {
+                <li data-gorun><h3><span class="tik">@tik</span>@k.Baslik</h3><p>@k.Metin</p></li>
+            }
+        </ul>
+    </div>
+</section>
+
+@if (proje is not null)
+{
+    <section class="bolum">
+        <div class="kap">
+            <div class="baslik-blok"><h2>Canlı örnek</h2><p>Yaptığımız bir işi yayında gezebilirsiniz.</p></div>
+            <div class="projeler projeler-tek"><partial name="_Proje" model="proje" /></div>
+        </div>
+    </section>
+}
+
+<section class="bolum">
+    <div class="kap">
+        <div class="baslik-blok"><h2>@c.UygunBaslik</h2></div>
+        <ul class="uygun">
+            @foreach (var x in c.Uygun)
+            {
+                <li>@x</li>
+            }
+        </ul>
+        @if (urunler.Count > 0)
+        {
+            <p class="sayfa-not">Hazır ürünlerimiz de işinizi görebilir:
+                @for (var i = 0; i < urunler.Count; i++)
+                {
+                    <a href="/urunler/@urunler[i].Id">@urunler[i].Ad</a>@(i < urunler.Count - 1 ? ", " : ".")
+                }
+            </p>
+        }
+    </div>
+</section>
+
+<partial name="_Metin" model="new MetinBlogu(c.Anlatim, c.Sorular)" />
+
+<section class="bolum">
+    <div class="kap">
+        <div class="hizmet-cta" data-gorun>
+            <p>İhtiyacınızı birkaç cümleyle yazın, kapsamı ve teklifi birlikte netleştirelim.</p>
+            <a class="dugme dugme-renkli dugme-buyuk" href="@teklif" rel="@(dis ? "noopener" : null)">@if (dis) { @wa } Ücretsiz teklif alın</a>
+        </div>
+        <p class="sayfa-not">Diğer çözümler:
+            @foreach (var d in Cozum.Hepsi.Where(x => x.Kod != c.Kod))
+            {
+                <a href="/cozumler/@d.Kod">@d.Ad</a>@(d.Kod == Cozum.Hepsi.Last(x => x.Kod != c.Kod).Kod ? "" : ", ")
+            }
+        </p>
+    </div>
+</section>
