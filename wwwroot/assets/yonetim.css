@@ -311,3 +311,30 @@ input[type="color"] { width: 46px; height: 38px; padding: 2px; border: 1px solid
 
 /* Proje formu: yüklü görselin küçük önizlemesi */
 .proje-gorsel > img { width: auto; max-width: 220px; height: 120px; object-fit: cover; object-position: top; border-radius: 12px; background: #0c0d10; margin-bottom: 8px; }
+
+/* ---------- Notlar: "Nasıl yapılır?" satırları ve iş listesi ---------- */
+.notlar { display: grid; gap: 8px; margin-bottom: 20px; }
+@media (min-width: 900px) { .notlar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .notlar .not:only-child { grid-column: 1 / -1; } }
+.not { border-radius: 14px; background: #fff8e6; box-shadow: inset 0 0 0 1px #f3dfa8; }
+.not summary { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 9px 14px; font-weight: 650; cursor: pointer; list-style: none; }
+.not summary::-webkit-details-marker { display: none; }
+.not summary::after { content: "+"; margin-left: auto; font-size: 20px; line-height: 1; color: #92600a; }
+.not[open] summary::after { content: "−"; }
+.not-im { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: #f5c451; color: #4a3000; font-size: 14px; font-weight: 800; }
+.not-ic { padding: 2px 18px 16px 49px; }
+.not-ic ol { margin: 0; padding-left: 18px; display: grid; gap: 7px; }
+.not-ic li::marker { font-weight: 700; color: #92600a; }
+.not-ic a { color: var(--ana); font-weight: 600; }
+.not code { background: #fff; color: #6b4400; overflow-wrap: anywhere; }
+.not-dikkat { margin-top: 11px; color: #6b4400; font-size: 14px; }
+.isler { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 28px; }
+@media (min-width: 900px) { .isler { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.isler a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 9px 0; border-bottom: 1px solid var(--cizgi); text-decoration: none; }
+.isler a:hover b { text-decoration: underline; }
+.isler b { flex: none; color: var(--ana); font-size: 14px; }
+.yan-grup { display: none; }
+@media (min-width: 1024px) {
+    .yan-grup { display: block; padding: 14px 14px 4px; font-size: 12.5px; font-weight: 600; color: rgba(226, 232, 255, .6); }
+    .yan-menu a { padding: 9px 14px; }
+    .yan-marka { padding-bottom: 10px; }
+}

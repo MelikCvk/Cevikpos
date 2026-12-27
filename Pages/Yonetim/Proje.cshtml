@@ -25,6 +25,7 @@
             <div class="alan">
                 <label asp-for="Form.Tur"></label>
                 <input asp-for="Form.Tur" maxlength="40" placeholder="E-ticaret sitesi">
+                <p class="ipucu">Başlığın üstündeki küçük yazı. Ör. E-ticaret sitesi, Kendi ürünümüz.</p>
             </div>
         </div>
         <div class="alanlar">
@@ -47,6 +48,7 @@
         <div class="alan">
             <label asp-for="Form.Metin"></label>
             <textarea asp-for="Form.Metin" rows="2" maxlength="200"></textarea>
+            <p class="ipucu">Sitenin ne yaptığı, tek cümle.</p>
         </div>
         <label class="secim"><input type="checkbox" asp-for="Form.Gorunur"> Sitede göster</label>
     </section>
@@ -93,9 +95,11 @@
             <label>Sitenin ana rengi <input type="color" asp-for="Form.Renk1"></label>
             <label>İkinci renk <input type="color" asp-for="Form.Renk2"></label>
         </div>
+        <p class="ipucu">Ana renk düğmeyi, renkli kelimeyi ve ışığı boyar. Sitenin logosundaki rengi seçin.</p>
         <span asp-validation-for="Form.Renk1" class="hata"></span>
         <span asp-validation-for="Form.Renk2" class="hata"></span>
         <label class="secim"><input type="checkbox" asp-for="Form.Genis"> Büyük kutu (tam genişlik)</label>
+        <p class="ipucu">Bilgisayarda satırı tek başına kaplar. En önemli proje için kullanın; telefonda fark etmez.</p>
     </section>
 
     <div class="kaydet-cubugu">

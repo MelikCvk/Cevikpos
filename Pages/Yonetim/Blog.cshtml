@@ -58,6 +58,7 @@
             <div class="alan">
                 <label asp-for="Etiket">Menü adı</label>
                 <input asp-for="Etiket" maxlength="30" required>
+                <p class="ipucu">Üst menüde ve alt bilgide görünen ad.</p>
             </div>
             <div class="alan">
                 <label asp-for="Baslik">Sayfa başlığı</label>
@@ -68,6 +69,7 @@
         <div class="alan">
             <label asp-for="Alt">Açıklama</label>
             <textarea asp-for="Alt" rows="2" maxlength="300"></textarea>
+            <p class="ipucu">/blog sayfasında başlığın altında görünür.</p>
         </div>
     </section>
     <div class="kaydet-cubugu"><button type="submit" class="d d-ana">Kaydet</button></div>

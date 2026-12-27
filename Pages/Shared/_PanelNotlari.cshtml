@@ -1,0 +1,22 @@
+@* "Nasıl yapılır?" satırları. Metinler: Services/PanelNotlari.cs *@
+@model IReadOnlyList<PanelNotlari.Not>
+<section class="notlar" aria-label="Nasıl yapılır">
+    @foreach (var n in Model)
+    {
+        <details class="not">
+            <summary><span class="not-im" aria-hidden="true">?</span><span>@n.Soru</span></summary>
+            <div class="not-ic">
+                <ol>
+                    @foreach (var a in n.Adimlar)
+                    {
+                        <li>@Html.Raw(a)</li>
+                    }
+                </ol>
+                @if (n.Dikkat is not null)
+                {
+                    <p class="not-dikkat"><b>Not:</b> @Html.Raw(n.Dikkat)</p>
+                }
+            </div>
+        </details>
+    }
+</section>

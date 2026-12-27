@@ -3,18 +3,27 @@
     var menu = new (string Sayfa, string Ad, string Ikon)[]
     {
         ("/Yonetim/Index", "Genel bakış", "grafik"),
-        ("/Yonetim/Genel", "Marka ve SEO", "yildiz"),
         ("/Yonetim/Vitrin", "Giriş bölümü", "simsek"),
         ("/Yonetim/Urunler", "Ürünler", "iade"),
         ("/Yonetim/Hizmetler", "Web çözümleri", "web"),
         ("/Yonetim/Projeler", "Projeler", "kod"),
-        ("/Yonetim/Duzen", "Bölüm düzeni", "grafik"),
-        ("/Yonetim/Blog", "Blog", "arama"),
         ("/Yonetim/Bolumler", "Bölüm metinleri", "sohbet"),
+        ("/Yonetim/Duzen", "Bölüm düzeni", "grafik"),
         ("/Yonetim/Iletisim", "İletişim", "cihaz"),
+        ("/Yonetim/Genel", "Marka ve SEO", "yildiz"),
+        ("/Yonetim/Blog", "Blog", "arama"),
         ("/Yonetim/Yedekler", "Yedekler", "bulut"),
         ("/Yonetim/Sifre", "Hesap ve şifre", "kalkan")
     };
+    // Menü sırasında yeni grubun başladığı sayfalar (yalnızca geniş ekranda görünür)
+    string? Grup(string s) => s switch
+    {
+        "/Yonetim/Vitrin" => "Ana sayfa",
+        "/Yonetim/Iletisim" => "Bilgiler ve blog",
+        "/Yonetim/Yedekler" => "Güvenlik",
+        _ => null
+    };
+    var notlar = PanelNotlari.Bul(sayfa);
     bool Aktif(string s) => sayfa == s || (s == "/Yonetim/Urunler" && sayfa == "/Yonetim/Urun") || (s == "/Yonetim/Projeler" && sayfa == "/Yonetim/Proje") || (s == "/Yonetim/Duzen" && sayfa == "/Yonetim/OzelBolum") || (s == "/Yonetim/Blog" && sayfa == "/Yonetim/BlogYazi");
     var bilgi = TempData["Bilgi"] as string;
 }
@@ -40,6 +49,10 @@
         <nav class="yan-menu" aria-label="Yönetim menüsü">
             @foreach (var m in menu)
             {
+                @if (Grup(m.Sayfa) is { } grup)
+                {
+                    <span class="yan-grup">@grup</span>
+                }
                 <a asp-page="@m.Sayfa" class="@(Aktif(m.Sayfa) ? "aktif" : null)" aria-current="@(Aktif(m.Sayfa) ? "page" : null)">
                     @Ikonlar.Svg(m.Ikon)<span>@m.Ad</span>
                 </a>
@@ -72,6 +85,10 @@
         @if (ViewData.ModelState.ErrorCount > 0)
         {
             <div class="uyari uyari-hata" role="alert">Kaydedilmedi. Kırmızıyla işaretli alanları düzeltip yeniden kaydedin.</div>
+        }
+        @if (notlar.Count > 0)
+        {
+            <partial name="_PanelNotlari" model="notlar" />
         }
         @RenderBody()
     </main>

@@ -29,6 +29,7 @@
         </div>
         <label class="secim"><input type="checkbox" name="Form.MenudeGoster" value="true" checked="@o.MenudeGoster"> Üst menüde bağlantısını göster</label>
         <input type="hidden" name="Form.MenudeGoster" value="false">
+        <p class="ipucu">Menü kalabalıklaşmasın diye yalnızca önemli bölümler için işaretleyin.</p>
     </section>
 
     @if (o.Tur == "gorsel")
@@ -88,6 +89,7 @@
             <div class="alan">
                 <label for="da">Adres</label>
                 <input id="da" name="Form.DugmeAdresi" value="@o.DugmeAdresi" maxlength="300" placeholder="/web-cozumleri, #iletisim, https://…">
+                <p class="ipucu">Yazı ya da adres boşsa düğme görünmez. <code>#iletisim</code> İletişim bölümüne iner.</p>
             </div>
         </div>
     </section>

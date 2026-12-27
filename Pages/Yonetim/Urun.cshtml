@@ -23,6 +23,7 @@
                     <div class="alan">
                         <label asp-for="Form.Ad"></label>
                         <input asp-for="Form.Ad" maxlength="40" data-bagla="ad" required>
+                        <p class="ipucu">Kartta ve menülerde görünen ad.</p>
                         <span asp-validation-for="Form.Ad" class="hata"></span>
                     </div>
                     <div class="alan">
@@ -33,7 +34,7 @@
                     <div class="alan">
                         <label asp-for="Form.Kimin"></label>
                         <input asp-for="Form.Kimin" maxlength="70">
-                        <p class="ipucu">Kartta durum etiketinin yanında küçük yazıyla görünür.</p>
+                        <p class="ipucu">Ürünlerimiz sayfasında “Kimler için” satırında görünür. Örnek: Kafe ve restoranlar</p>
                     </div>
                     <div class="alan">
                         <label asp-for="Form.Id"></label>
@@ -45,6 +46,7 @@
                 <div class="alan">
                     <label asp-for="Form.Aciklama"></label>
                     <textarea asp-for="Form.Aciklama" rows="3" maxlength="400"></textarea>
+                    <p class="ipucu">Ürünlerimiz sayfasında ve ürünün kendi sayfasında görünür. Ne işe yaradığını 1–2 cümleyle yazın.</p>
                 </div>
                 <fieldset class="alan">
                     <legend>Özellikler</legend>

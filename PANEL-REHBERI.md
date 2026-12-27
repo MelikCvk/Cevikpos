@@ -52,7 +52,7 @@ Panele yalnızca sen girersin: çerez `cevikpos_yonetim`, oturum 8 saat.
 
 ## 3. Yönetim paneli (`/yonetim`)
 
-Sıralama soldaki menüyle aynıdır (menü: `Pages/Shared/_YonetimDuzeni.cshtml`).
+Menü: `Pages/Shared/_YonetimDuzeni.cshtml`. Sayfaların başındaki "Nasıl yapılır?" notları ve Genel bakış'taki iş listesi: `Services/PanelNotlari.cs`.
 
 | Menü | Adres | Ne yapılır | Düğmeler (handler) | Dosya |
 |---|---|---|---|---|

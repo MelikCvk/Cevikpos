@@ -16,6 +16,7 @@
             <div class="alan">
                 <label asp-for="Form.Etiket"></label>
                 <input asp-for="Form.Etiket" maxlength="30">
+                <p class="ipucu">Üst menüde ve bölümün üstündeki küçük yazıda görünür.</p>
                 <span asp-validation-for="Form.Etiket" class="hata"></span>
             </div>
             <div class="alan">
@@ -41,11 +42,13 @@
             <div class="alan">
                 <label asp-for="Form.DugmeAlt"></label>
                 <input asp-for="Form.DugmeAlt" maxlength="120">
+                <p class="ipucu">Teklif düğmesinin yanındaki kısa cümle.</p>
             </div>
         </div>
         <div class="alan">
             <label asp-for="Form.WhatsappMesaji"></label>
             <textarea asp-for="Form.WhatsappMesaji" rows="2" maxlength="200"></textarea>
+            <p class="ipucu">Müşteri düğmeye basınca WhatsApp mesaj kutusunda hazır gelir.</p>
         </div>
     </section>
 

@@ -42,6 +42,7 @@
             <div class="alan">
                 <label asp-for="Form.Eposta"></label>
                 <input asp-for="Form.Eposta" type="email" maxlength="120" placeholder="info@cevikpos.com">
+                <p class="ipucu">İletişim bölümünde görünür; dokununca e-posta uygulaması açılır.</p>
                 <span asp-validation-for="Form.Eposta" class="hata"></span>
             </div>
         </div>
@@ -81,16 +82,19 @@
             <div class="alan">
                 <label asp-for="Form.VeriSorumlusu"></label>
                 <input asp-for="Form.VeriSorumlusu" maxlength="120" placeholder="Ad Soyad ya da şirket unvanı">
+                <p class="ipucu">Şirketiniz yoksa kendi adınız ve soyadınız.</p>
             </div>
             <div class="alan">
                 <label asp-for="Form.KvkkEposta"></label>
                 <input asp-for="Form.KvkkEposta" type="email" maxlength="120" placeholder="Boşsa yukarıdaki e-posta">
+                <p class="ipucu">Kişisel veri talepleri bu adrese gelir. Boşsa yukarıdaki e-posta kullanılır.</p>
                 <span asp-validation-for="Form.KvkkEposta" class="hata"></span>
             </div>
         </div>
         <div class="alan">
             <label asp-for="Form.KvkkAdres"></label>
             <textarea asp-for="Form.KvkkAdres" rows="2" maxlength="250" placeholder="Boşsa yukarıdaki adres"></textarea>
+            <p class="ipucu">Boşsa yukarıdaki adres kullanılır.</p>
         </div>
     </section>
 

@@ -37,6 +37,16 @@
     </section>
 }
 
+<section class="panel">
+    <h2>Ne yapmak istiyorsunuz?</h2>
+    <ul class="isler">
+        @foreach (var i in PanelNotlari.Isler)
+        {
+            <li><a asp-page="@i.Sayfa"><span>@i.Is</span><b>@i.Yer →</b></a></li>
+        }
+    </ul>
+</section>
+
 <div class="kisayollar">
     @foreach (var b in bolumler)
     {
